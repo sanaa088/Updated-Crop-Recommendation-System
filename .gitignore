@@ -1,5 +1,4 @@
+.streamlit/secrets.toml
 .venv/
 __pycache__/
-*.py[cod]
-.streamlit/secrets.toml
-.DS_Store
+app_backup.py
