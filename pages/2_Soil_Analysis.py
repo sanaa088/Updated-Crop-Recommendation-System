@@ -381,10 +381,25 @@ st.info(t(
     "ಗಮನಿಸಿ: ಕೇವಲ ಫೋಟೋದಿಂದ ಮಣ್ಣಿನ ರಚನೆ, pH ಅಥವಾ ಪೋಷಕಾಂಶಗಳ ಮಟ್ಟವನ್ನು ನಿಖರವಾಗಿ ತಿಳಿಯಲು ಸಾಧ್ಯವಿಲ್ಲ. ನಿಖರವಾದ ಮಾಹಿತಿಗೆ ಮಣ್ಣಿನ ಪ್ರಯೋಗಾಲಯ ಪರೀಕ್ಷೆ ಅಗತ್ಯ."
 ))
 
-uploaded_file = st.file_uploader(
-    t("Upload your soil photograph", "ನಿಮ್ಮ ಮಣ್ಣಿನ ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ"),
-    type=["jpg", "jpeg", "png"]
+input_mode = st.radio(
+    t("Choose how to add your soil photo", "ಮಣ್ಣಿನ ಫೋಟೋ ನೀಡುವ ವಿಧಾನವನ್ನು ಆಯ್ಕೆಮಾಡಿ"),
+    ["upload", "camera"],
+    horizontal=True,
+    key="soil_input_mode",
+    format_func=lambda mode: t("Upload photo", "ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ") if mode == "upload" else t("Take photo with camera", "ಕ್ಯಾಮೆರಾದಿಂದ ಫೋಟೋ ತೆಗೆಯಿರಿ")
 )
+
+if input_mode == "upload":
+    uploaded_file = st.file_uploader(
+        t("Upload your soil photograph", "ನಿಮ್ಮ ಮಣ್ಣಿನ ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ"),
+        type=["jpg", "jpeg", "png"],
+        key="soil_file_uploader"
+    )
+else:
+    uploaded_file = st.camera_input(
+        t("Take a photo of your soil", "ನಿಮ್ಮ ಮಣ್ಣಿನ ಫೋಟೋ ತೆಗೆಯಿರಿ"),
+        key="soil_camera_input"
+    )
 
 active_soil = None
 
