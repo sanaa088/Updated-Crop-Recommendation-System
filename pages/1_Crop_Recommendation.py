@@ -43,41 +43,262 @@ CROP_IMAGE_FILES = {
 FARM_HERO_FILE = CROP_IMAGE_DIR / "farm_hero.webp"
 GENERIC_FIELD_IMAGE = CROP_IMAGE_DIR / "field_generic.webp"
 
-KARNATAKA_REGIONS = {
-    "Coastal Karnataka": {
-        "en": "Coastal Karnataka (Udupi, Dakshina Kannada, Uttara Kannada)",
-        "kn": "ಕರಾವಳಿ ಕರ್ನಾಟಕ (ಉಡುಪಿ, ದಕ್ಷಿಣ ಕನ್ನಡ, ಉತ್ತರ ಕನ್ನಡ)",
-        "short_en": "Coastal Karnataka",
-        "short_kn": "ಕರಾವಳಿ ಕರ್ನಾಟಕ",
-        "rainfall_mm": 3450.0,
+REGION_KN = {
+    "Coastal Karnataka": "ಕರಾವಳಿ ಕರ್ನಾಟಕ",
+    "Malnad": "ಮಲೆನಾಡು",
+    "South Interior Karnataka": "ದಕ್ಷಿಣ ಒಳನಾಡು",
+    "North Interior Karnataka": "ಉತ್ತರ ಒಳನಾಡು",
+    "Central Dry Karnataka": "ಮಧ್ಯ ಒಣ ಪ್ರದೇಶ",
+}
+
+KARNATAKA_DISTRICTS = {
+    "Bagalkote": {
+        "kn": "ಬಾಗಲಕೋಟೆ",
+        "region": "North Interior Karnataka",
+        "rainfall_mm": 580.0,
+        "typical_soils": ("black", "red"),
+        "soil_label_en": "Black, Red",
+        "soil_label_kn": "ಕಪ್ಪು, ಕೆಂಪು",
     },
-    "Malnad": {
-        "en": "Malnad / Western Ghats (Kodagu, Chikkamagaluru, Shivamogga, Hassan)",
-        "kn": "ಮಲೆನಾಡು (ಕೊಡಗು, ಚಿಕ್ಕಮಗಳೂರು, ಶಿವಮೊಗ್ಗ, ಹಾಸನ)",
-        "short_en": "Malnad",
-        "short_kn": "ಮಲೆನಾಡು",
-        "rainfall_mm": 2150.0,
+    "Ballari": {
+        "kn": "ಬಳ್ಳಾರಿ",
+        "region": "Central Dry Karnataka",
+        "rainfall_mm": 610.0,
+        "typical_soils": ("black", "red"),
+        "soil_label_en": "Black, Red",
+        "soil_label_kn": "ಕಪ್ಪು, ಕೆಂಪು",
     },
-    "South Interior Karnataka": {
-        "en": "South Interior Karnataka (Bengaluru, Mysuru, Mandya, Tumakuru, Kolar)",
-        "kn": "ದಕ್ಷಿಣ ಒಳನಾಡು (ಬೆಂಗಳೂರು, ಮೈಸೂರು, ಮಂಡ್ಯ, ತುಮಕೂರು, ಕೋಲಾರ)",
-        "short_en": "South Interior Karnataka",
-        "short_kn": "ದಕ್ಷಿಣ ಒಳನಾಡು",
-        "rainfall_mm": 850.0,
+    "Belagavi": {
+        "kn": "ಬೆಳಗಾವಿ",
+        "region": "North Interior Karnataka",
+        "rainfall_mm": 820.0,
+        "typical_soils": ("black", "red", "laterite"),
+        "soil_label_en": "Black, Red",
+        "soil_label_kn": "ಕಪ್ಪು, ಕೆಂಪು",
     },
-    "North Interior Karnataka": {
-        "en": "North Interior Karnataka (Belagavi, Dharwad, Kalaburagi, Bidar, Raichur)",
-        "kn": "ಉತ್ತರ ಒಳನಾಡು (ಬೆಳಗಾವಿ, ಧಾರವಾಡ, ಕಲಬುರಗಿ, ಬೀದರ್, ರಾಯಚೂರು)",
-        "short_en": "North Interior Karnataka",
-        "short_kn": "ಉತ್ತರ ಒಳನಾಡು",
-        "rainfall_mm": 730.0,
+    "Bengaluru Rural": {
+        "kn": "ಬೆಂಗಳೂರು ಗ್ರಾಮಾಂತರ",
+        "region": "South Interior Karnataka",
+        "rainfall_mm": 830.0,
+        "typical_soils": ("red", "loam", "sandy"),
+        "soil_label_en": "Red, Red Loam",
+        "soil_label_kn": "ಕೆಂಪು, ಕೆಂಪು ಲೋಮ್",
     },
-    "Central Dry Karnataka": {
-        "en": "Central Dry Karnataka (Chitradurga, Davanagere, Ballari, Koppal)",
-        "kn": "ಮಧ್ಯ ಒಣ ಪ್ರದೇಶ (ಚಿತ್ರದುರ್ಗ, ದಾವಣಗೆರೆ, ಬಳ್ಳಾರಿ, ಕೊಪ್ಪಳ)",
-        "short_en": "Central Dry Karnataka",
-        "short_kn": "ಮಧ್ಯ ಒಣ ಪ್ರದೇಶ",
+    "Bengaluru Urban": {
+        "kn": "ಬೆಂಗಳೂರು ನಗರ",
+        "region": "South Interior Karnataka",
+        "rainfall_mm": 880.0,
+        "typical_soils": ("red", "loam", "sandy"),
+        "soil_label_en": "Red, Red Loam",
+        "soil_label_kn": "ಕೆಂಪು, ಕೆಂಪು ಲೋಮ್",
+    },
+    "Bidar": {
+        "kn": "ಬೀದರ್",
+        "region": "North Interior Karnataka",
+        "rainfall_mm": 860.0,
+        "typical_soils": ("black", "laterite", "red"),
+        "soil_label_en": "Black, Laterite, Red",
+        "soil_label_kn": "ಕಪ್ಪು, ಲ್ಯಾಟರೈಟ್, ಕೆಂಪು",
+    },
+    "Chamarajanagar": {
+        "kn": "ಚಾಮರಾಜನಗರ",
+        "region": "South Interior Karnataka",
+        "rainfall_mm": 750.0,
+        "typical_soils": ("red", "black", "loam"),
+        "soil_label_en": "Red, Black",
+        "soil_label_kn": "ಕೆಂಪು, ಕಪ್ಪು",
+    },
+    "Chikkaballapura": {
+        "kn": "ಚಿಕ್ಕಬಳ್ಳಾಪುರ",
+        "region": "South Interior Karnataka",
+        "rainfall_mm": 740.0,
+        "typical_soils": ("red", "sandy", "loam"),
+        "soil_label_en": "Red, Sandy Loam",
+        "soil_label_kn": "ಕೆಂಪು, ಮರಳು ಲೋಮ್",
+    },
+    "Chikkamagaluru": {
+        "kn": "ಚಿಕ್ಕಮಗಳೂರು",
+        "region": "Malnad",
+        "rainfall_mm": 1950.0,
+        "typical_soils": ("laterite", "red", "forest", "loam"),
+        "soil_label_en": "Laterite, Red, Forest",
+        "soil_label_kn": "ಲ್ಯಾಟರೈಟ್, ಕೆಂಪು, ಅರಣ್ಯ",
+    },
+    "Chitradurga": {
+        "kn": "ಚಿತ್ರದುರ್ಗ",
+        "region": "Central Dry Karnataka",
+        "rainfall_mm": 580.0,
+        "typical_soils": ("red", "black", "sandy"),
+        "soil_label_en": "Red, Black",
+        "soil_label_kn": "ಕೆಂಪು, ಕಪ್ಪು",
+    },
+    "Dakshina Kannada": {
+        "kn": "ದಕ್ಷಿಣ ಕನ್ನಡ",
+        "region": "Coastal Karnataka",
+        "rainfall_mm": 3550.0,
+        "typical_soils": ("laterite", "alluvial", "sandy", "coastal", "red"),
+        "soil_label_en": "Laterite, Alluvial, Coastal Sandy",
+        "soil_label_kn": "ಲ್ಯಾಟರೈಟ್, ಮೆಕ್ಕಲು, ಕರಾವಳಿ ಮರಳು",
+    },
+    "Davanagere": {
+        "kn": "ದಾವಣಗೆರೆ",
+        "region": "Central Dry Karnataka",
+        "rainfall_mm": 660.0,
+        "typical_soils": ("red", "black", "loam"),
+        "soil_label_en": "Red, Black",
+        "soil_label_kn": "ಕೆಂಪು, ಕಪ್ಪು",
+    },
+    "Dharwad": {
+        "kn": "ಧಾರವಾಡ",
+        "region": "North Interior Karnataka",
+        "rainfall_mm": 790.0,
+        "typical_soils": ("black", "red"),
+        "soil_label_en": "Black, Red",
+        "soil_label_kn": "ಕಪ್ಪು, ಕೆಂಪು",
+    },
+    "Gadag": {
+        "kn": "ಗದಗ",
+        "region": "North Interior Karnataka",
         "rainfall_mm": 620.0,
+        "typical_soils": ("black", "red"),
+        "soil_label_en": "Black, Red",
+        "soil_label_kn": "ಕಪ್ಪು, ಕೆಂಪು",
+    },
+    "Hassan": {
+        "kn": "ಹಾಸನ",
+        "region": "Malnad",
+        "rainfall_mm": 1080.0,
+        "typical_soils": ("red", "laterite", "loam", "clay"),
+        "soil_label_en": "Red, Laterite, Loamy",
+        "soil_label_kn": "ಕೆಂಪು, ಲ್ಯಾಟರೈಟ್, ಲೋಮ್",
+    },
+    "Haveri": {
+        "kn": "ಹಾವೇರಿ",
+        "region": "North Interior Karnataka",
+        "rainfall_mm": 770.0,
+        "typical_soils": ("red", "black"),
+        "soil_label_en": "Red, Black",
+        "soil_label_kn": "ಕೆಂಪು, ಕಪ್ಪು",
+    },
+    "Kalaburagi": {
+        "kn": "ಕಲಬುರಗಿ",
+        "region": "North Interior Karnataka",
+        "rainfall_mm": 760.0,
+        "typical_soils": ("black", "red"),
+        "soil_label_en": "Black, Red",
+        "soil_label_kn": "ಕಪ್ಪು, ಕೆಂಪು",
+    },
+    "Kodagu": {
+        "kn": "ಕೊಡಗು",
+        "region": "Malnad",
+        "rainfall_mm": 2650.0,
+        "typical_soils": ("laterite", "forest", "red", "loam"),
+        "soil_label_en": "Laterite, Forest, Red",
+        "soil_label_kn": "ಲ್ಯಾಟರೈಟ್, ಅರಣ್ಯ, ಕೆಂಪು",
+    },
+    "Kolar": {
+        "kn": "ಕೋಲಾರ",
+        "region": "South Interior Karnataka",
+        "rainfall_mm": 730.0,
+        "typical_soils": ("red", "sandy", "loam"),
+        "soil_label_en": "Red, Sandy Loam",
+        "soil_label_kn": "ಕೆಂಪು, ಮರಳು ಲೋಮ್",
+    },
+    "Koppal": {
+        "kn": "ಕೊಪ್ಪಳ",
+        "region": "Central Dry Karnataka",
+        "rainfall_mm": 590.0,
+        "typical_soils": ("black", "red"),
+        "soil_label_en": "Black, Red",
+        "soil_label_kn": "ಕಪ್ಪು, ಕೆಂಪು",
+    },
+    "Mandya": {
+        "kn": "ಮಂಡ್ಯ",
+        "region": "South Interior Karnataka",
+        "rainfall_mm": 710.0,
+        "typical_soils": ("red", "loam", "alluvial", "clay"),
+        "soil_label_en": "Red Loam, Alluvial",
+        "soil_label_kn": "ಕೆಂಪು ಲೋಮ್, ಮೆಕ್ಕಲು",
+    },
+    "Mysuru": {
+        "kn": "ಮೈಸೂರು",
+        "region": "South Interior Karnataka",
+        "rainfall_mm": 790.0,
+        "typical_soils": ("red", "loam", "black"),
+        "soil_label_en": "Red, Red Loam, Black",
+        "soil_label_kn": "ಕೆಂಪು, ಕೆಂಪು ಲೋಮ್, ಕಪ್ಪು",
+    },
+    "Raichur": {
+        "kn": "ರಾಯಚೂರು",
+        "region": "North Interior Karnataka",
+        "rainfall_mm": 640.0,
+        "typical_soils": ("black", "red"),
+        "soil_label_en": "Black, Red",
+        "soil_label_kn": "ಕಪ್ಪು, ಕೆಂಪು",
+    },
+    "Ramanagara": {
+        "kn": "ರಾಮನಗರ",
+        "region": "South Interior Karnataka",
+        "rainfall_mm": 850.0,
+        "typical_soils": ("red", "sandy", "loam"),
+        "soil_label_en": "Red, Sandy Loam",
+        "soil_label_kn": "ಕೆಂಪು, ಮರಳು ಲೋಮ್",
+    },
+    "Shivamogga": {
+        "kn": "ಶಿವಮೊಗ್ಗ",
+        "region": "Malnad",
+        "rainfall_mm": 1850.0,
+        "typical_soils": ("laterite", "red", "alluvial", "clay"),
+        "soil_label_en": "Laterite, Red, Alluvial",
+        "soil_label_kn": "ಲ್ಯಾಟರೈಟ್, ಕೆಂಪು, ಮೆಕ್ಕಲು",
+    },
+    "Tumakuru": {
+        "kn": "ತುಮಕೂರು",
+        "region": "South Interior Karnataka",
+        "rainfall_mm": 700.0,
+        "typical_soils": ("red", "sandy", "loam"),
+        "soil_label_en": "Red, Sandy Loam",
+        "soil_label_kn": "ಕೆಂಪು, ಮರಳು ಲೋಮ್",
+    },
+    "Udupi": {
+        "kn": "ಉಡುಪಿ",
+        "region": "Coastal Karnataka",
+        "rainfall_mm": 3650.0,
+        "typical_soils": ("laterite", "coastal", "sandy", "alluvial"),
+        "soil_label_en": "Laterite, Coastal Sandy, Alluvial",
+        "soil_label_kn": "ಲ್ಯಾಟರೈಟ್, ಕರಾವಳಿ ಮರಳು, ಮೆಕ್ಕಲು",
+    },
+    "Uttara Kannada": {
+        "kn": "ಉತ್ತರ ಕನ್ನಡ",
+        "region": "Coastal Karnataka",
+        "rainfall_mm": 2850.0,
+        "typical_soils": ("laterite", "forest", "alluvial", "sandy"),
+        "soil_label_en": "Laterite, Forest, Alluvial",
+        "soil_label_kn": "ಲ್ಯಾಟರೈಟ್, ಅರಣ್ಯ, ಮೆಕ್ಕಲು",
+    },
+    "Vijayanagara": {
+        "kn": "ವಿಜಯನಗರ",
+        "region": "Central Dry Karnataka",
+        "rainfall_mm": 620.0,
+        "typical_soils": ("red", "black"),
+        "soil_label_en": "Red, Black",
+        "soil_label_kn": "ಕೆಂಪು, ಕಪ್ಪು",
+    },
+    "Vijayapura": {
+        "kn": "ವಿಜಯಪುರ",
+        "region": "North Interior Karnataka",
+        "rainfall_mm": 590.0,
+        "typical_soils": ("black", "red"),
+        "soil_label_en": "Black, Red",
+        "soil_label_kn": "ಕಪ್ಪು, ಕೆಂಪು",
+    },
+    "Yadgir": {
+        "kn": "ಯಾದಗಿರಿ",
+        "region": "North Interior Karnataka",
+        "rainfall_mm": 710.0,
+        "typical_soils": ("black", "red"),
+        "soil_label_en": "Black, Red",
+        "soil_label_kn": "ಕಪ್ಪು, ಕೆಂಪು",
     },
 }
 
@@ -136,6 +357,21 @@ EXTRA_SEASON_KN = {
     "autumn": "ಶರತ್ಕಾಲ",
 }
 
+SEASON_DETAILS = {
+    "kharif": (
+        "Kharif (Jun–Oct · Monsoon)",
+        "ಖಾರಿಫ್ (ಜೂನ್–ಅಕ್ಟೋಬರ್ · ಮುಂಗಾರು)",
+    ),
+    "rabi": (
+        "Rabi (Nov–Feb · Winter)",
+        "ರಬಿ (ನವೆಂಬರ್–ಫೆಬ್ರವರಿ · ಚಳಿಗಾಲ)",
+    ),
+    "zaid": (
+        "Zaid (Mar–May · Summer)",
+        "ಜೈದ್ (ಮಾರ್ಚ್–ಮೇ · ಬೇಸಿಗೆ)",
+    ),
+}
+
 WATER_KN = {
     "low": "ಕಡಿಮೆ",
     "medium": "ಮಧ್ಯಮ",
@@ -143,6 +379,12 @@ WATER_KN = {
     "very high": "ಅತಿ ಹೆಚ್ಚು",
     "low to medium": "ಕಡಿಮೆಯಿಂದ ಮಧ್ಯಮ",
     "medium to high": "ಮಧ್ಯಮದಿಂದ ಹೆಚ್ಚು",
+}
+
+WATER_OPTION_LABELS = {
+    "Low": ("Low — Rainfed only", "ಕಡಿಮೆ — ಮಳೆಯಾಶ್ರಿತ ಮಾತ್ರ"),
+    "Medium": ("Medium — Limited borewell / tank", "ಮಧ್ಯಮ — ಸೀಮಿತ ಬೋರ್‌ವೆಲ್ / ಕೆರೆ"),
+    "High": ("High — Assured canal / drip / borewell", "ಹೆಚ್ಚು — ನಿರಂತರ ಕಾಲುವೆ / ಹನಿ ನೀರಾವರಿ"),
 }
 
 
@@ -173,6 +415,13 @@ def tr_season_display(value: str) -> str:
     return EXTRA_SEASON_KN.get(text.strip().lower(), text)
 
 
+def tr_season_option(value: str) -> str:
+    key = str(value).strip().lower()
+    if key in SEASON_DETAILS:
+        return t(*SEASON_DETAILS[key])
+    return tr_season_display(value)
+
+
 def tr_water(value: str) -> str:
     text = str(value)
     if not is_kannada():
@@ -180,16 +429,44 @@ def tr_water(value: str) -> str:
     return WATER_KN.get(text.strip().lower(), text)
 
 
-def tr_region_option(region_key: str) -> str:
-    info = KARNATAKA_REGIONS[region_key]
-    return t(info["en"], info["kn"])
+def tr_water_option(value: str) -> str:
+    if value in WATER_OPTION_LABELS:
+        return t(*WATER_OPTION_LABELS[value])
+    return tr_water(value)
 
 
-def tr_region_short(region_key: str) -> str:
-    info = KARNATAKA_REGIONS.get(region_key)
+def tr_district(district_key: str) -> str:
+    info = KARNATAKA_DISTRICTS.get(district_key)
     if not info:
-        return str(region_key)
-    return t(info["short_en"], info["short_kn"])
+        return str(district_key)
+    return t(district_key, info["kn"])
+
+
+def tr_region_name(region_key: str) -> str:
+    return t(region_key, REGION_KN.get(region_key, region_key))
+
+
+def find_matching_soil(soil_options: list[str], preferred_keywords: tuple[str, ...]) -> str:
+    lower_map = [(opt, opt.strip().lower()) for opt in soil_options]
+    for kw in preferred_keywords:
+        kw_low = kw.strip().lower()
+        for orig, low in lower_map:
+            if low == kw_low or low == f"{kw_low} soil":
+                return orig
+    for kw in preferred_keywords:
+        kw_low = kw.strip().lower()
+        for orig, low in lower_map:
+            if kw_low in low:
+                return orig
+    return soil_options[0]
+
+
+def is_soil_typical_for_district(soil_name: str, district_key: str) -> bool:
+    info = KARNATAKA_DISTRICTS.get(district_key)
+    if not info:
+        return True
+    soil_low = str(soil_name).strip().lower()
+    return any(kw in soil_low for kw in info["typical_soils"])
 
 
 st.set_page_config(
@@ -235,15 +512,50 @@ st.markdown(
       .section-title { color:var(--forest); font-size:1.42rem; font-weight:780; letter-spacing:-.025em; }
       .section-copy { color:var(--muted); font-size:.88rem; margin-top:.18rem; }
       .model-pill { display:inline-block; white-space:nowrap; color:#315e42; background:#e9f2e8; border:1px solid #d6e5d5; border-radius:999px; padding:.43rem .75rem; font-size:.78rem; font-weight:750; }
-      div[data-testid="stForm"] { background:#fff !important; border:1px solid var(--line) !important; border-radius:16px !important; padding:1.25rem 1.4rem 1.1rem !important; box-shadow:0 5px 22px rgba(35,70,48,.04); }
-      div[data-testid="stForm"] p { color:var(--muted); }
+      div[data-testid="stVerticalBlockBorderWrapper"] { background:#fff !important; border:1px solid var(--line) !important; border-radius:16px !important; box-shadow:0 5px 22px rgba(35,70,48,.04); }
       div[data-testid="stSelectbox"] div[data-baseweb="select"] > div { background:#fff !important; color:#25372d !important; border-color:#d5e0d4 !important; border-radius:9px !important; }
       div[data-testid="stSelectbox"] div[data-baseweb="select"] * { color:#25372d !important; }
-      div[data-testid="stNumberInput"] div[data-baseweb="input"] > div { background:#fff !important; border-color:#d5e0d4 !important; border-radius:9px !important; }
-      div[data-testid="stNumberInput"] input { color:#25372d !important; background:#fff !important; }
-      div[data-testid="stNumberInput"] button { color:#315e42 !important; background:#f1f6ef !important; }
-      div[data-testid="stFormSubmitButton"] > button { width:100%; background:#39734d !important; color:white !important; border:1px solid #39734d !important; border-radius:10px !important; min-height:2.85rem; font-weight:750 !important; }
-      div[data-testid="stFormSubmitButton"] > button:hover { background:#2d603f !important; border-color:#2d603f !important; }
+      div[data-testid="stButton"] > button[kind="primary"],
+      button[data-testid="stBaseButton-primary"] {
+        width:100%;
+        background:#39734d !important;
+        color:#ffffff !important;
+        border:1px solid #39734d !important;
+        border-radius:10px !important;
+        min-height:2.85rem;
+        font-weight:750 !important;
+      }
+      div[data-testid="stButton"] > button[kind="primary"] *,
+      button[data-testid="stBaseButton-primary"] * {
+        color:#ffffff !important;
+      }
+      div[data-testid="stButton"] > button[kind="primary"]:hover,
+      button[data-testid="stBaseButton-primary"]:hover {
+        background:#2d603f !important;
+        border-color:#2d603f !important;
+      }
+      .context-strip {
+        background:#f2f7f0;
+        border:1px solid #d8e6d5;
+        border-left:4px solid #3f7854;
+        border-radius:10px;
+        padding:.65rem .9rem;
+        font-size:.85rem;
+        color:#2d4a36;
+        margin:.35rem 0 .75rem;
+        line-height:1.5;
+      }
+      .sync-badge {
+        display:inline-block;
+        background:#e5f3e6;
+        color:#1f5c34;
+        border:1px solid #c3dfc5;
+        border-radius:999px;
+        padding:.18rem .6rem;
+        font-size:.73rem;
+        font-weight:700;
+        margin-bottom:.35rem;
+      }
       .input-note { color:#78867b; font-size:.78rem; margin:.55rem 0 0; }
       .crop-strip-title { color:#42634a; font-size:.76rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase; margin:1.25rem 0 .55rem; }
       .crop-tile { overflow:hidden; border-radius:12px; background:#fff; border:1px solid var(--line); box-shadow:0 3px 11px rgba(35,70,48,.035); }
@@ -251,7 +563,6 @@ st.markdown(
       .crop-tile-label { color:#355540; font-size:.79rem; font-weight:750; padding:.46rem .65rem; }
       .result-heading { color:var(--forest); font-size:1.42rem; font-weight:800; margin:.2rem 0 .5rem; }
       .input-summary { background:#f0f5ed; border:1px solid #e0e9dc; border-radius:10px; color:#586c5d; padding:.62rem .8rem; font-size:.82rem; margin:.25rem 0 .9rem; }
-      .best-card { background:linear-gradient(120deg,#edf5e9 0%,#fff 75%); border:1px solid #d8e5d4; border-left:5px solid #4c8058; border-radius:15px; padding:1rem; box-shadow:0 4px 16px rgba(35,70,48,.045); }
       .result-label { color:#63806a; font-size:.7rem; font-weight:850; letter-spacing:.12em; text-transform:uppercase; }
       .recommendation-crop { color:#214b35; font-size:1.85rem; font-weight:850; line-height:1.2; margin-top:.18rem; }
       .recommendation-hint { color:#6e7c72; font-size:.83rem; line-height:1.5; margin-top:.35rem; }
@@ -338,10 +649,6 @@ def crop_image_path(crop: str) -> Path:
     return GENERIC_FIELD_IMAGE
 
 
-def has_crop_photo(crop: str) -> bool:
-    return str(crop).strip().lower() in CROP_IMAGE_FILES and crop_image_path(crop).exists()
-
-
 def candidate_card(rank: int, crop: str, score: float) -> str:
     display_crop = html.escape(tr_crop(str(crop)))
     photo = crop_image_path(crop)
@@ -391,6 +698,40 @@ except Exception as exc:
 
 soil_values = sorted(observations["Soil_Type"].dropna().astype(str).unique().tolist())
 season_values = sorted(observations["Season"].dropna().astype(str).unique().tolist())
+district_list = list(KARNATAKA_DISTRICTS.keys())
+
+if "crop_district_select" not in st.session_state:
+    st.session_state["crop_district_select"] = "Bengaluru Urban"
+
+if "crop_soil_select" not in st.session_state:
+    init_district = st.session_state["crop_district_select"]
+    st.session_state["crop_soil_select"] = find_matching_soil(
+        soil_values, KARNATAKA_DISTRICTS[init_district]["typical_soils"]
+    )
+
+# Auto-sync soil once whenever a new soil is detected on the Soil Analysis page
+detected_soil = str(st.session_state.get("soil_type", "")).strip()
+if detected_soil and detected_soil != st.session_state.get("last_synced_soil_type"):
+    matched_from_analysis = find_matching_soil(soil_values, (detected_soil,))
+    st.session_state["crop_soil_select"] = matched_from_analysis
+    st.session_state["last_synced_soil_type"] = detected_soil
+    st.session_state["soil_auto_source"] = "analysis"
+
+if st.session_state["crop_soil_select"] not in soil_values:
+    st.session_state["crop_soil_select"] = soil_values[0]
+
+
+def on_district_change() -> None:
+    chosen_dist = st.session_state["crop_district_select"]
+    st.session_state["crop_soil_select"] = find_matching_soil(
+        soil_values, KARNATAKA_DISTRICTS[chosen_dist]["typical_soils"]
+    )
+    st.session_state["soil_auto_source"] = "district"
+
+
+def on_soil_manual_change() -> None:
+    st.session_state["soil_auto_source"] = "manual"
+
 
 brand_name = t("Crop Recommendation System", "ಬೆಳೆ ಶಿಫಾರಸು ವ್ಯವಸ್ಥೆ")
 brand_tagline = t("Smarter farming · Better decisions", "ಸ್ಮಾರ್ಟ್ ಕೃಷಿ · ಉತ್ತಮ ನಿರ್ಧಾರಗಳು")
@@ -409,20 +750,20 @@ with hero_text:
     eyebrow_text = t("SMART AGRICULTURE · CROP GUIDANCE", "ಸ್ಮಾರ್ಟ್ ಕೃಷಿ · ಬೆಳೆ ಮಾರ್ಗದರ್ಶನ")
     hero_title = t("Find the right crop for your field.", "ನಿಮ್ಮ ಹೊಲಕ್ಕೆ ಸೂಕ್ತವಾದ ಬೆಳೆಯನ್ನು ಹುಡುಕಿ.")
     hero_copy = t(
-        "Explore crop options using soil type, growing season, Karnataka region and water availability.",
-        "ಮಣ್ಣಿನ ಪ್ರಕಾರ, ಬೆಳೆಯುವ ಋತು, ಕರ್ನಾಟಕದ ಪ್ರದೇಶ ಮತ್ತು ನೀರಿನ ಲಭ್ಯತೆಯನ್ನು ಬಳಸಿ ಸೂಕ್ತ ಬೆಳೆ ಆಯ್ಕೆಗಳನ್ನು ನೋಡಿ."
+        "Select your Karnataka district, soil type, growing season and irrigation availability to view ranked crop options.",
+        "ಶ್ರೇಣೀಕೃತ ಬೆಳೆ ಆಯ್ಕೆಗಳನ್ನು ನೋಡಲು ನಿಮ್ಮ ಕರ್ನಾಟಕದ ಜಿಲ್ಲೆ, ಮಣ್ಣಿನ ಪ್ರಕಾರ, ಬೆಳೆಯುವ ಋತು ಮತ್ತು ನೀರಾವರಿ ಲಭ್ಯತೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ."
     )
+    tag_district = t("KARNATAKA DISTRICT", "ಕರ್ನಾಟಕದ ಜಿಲ್ಲೆ")
     tag_soil = t("SOIL TYPE", "ಮಣ್ಣಿನ ಪ್ರಕಾರ")
     tag_season = t("SEASON", "ಋತು")
-    tag_region = t("KARNATAKA REGION", "ಕರ್ನಾಟಕದ ಪ್ರದೇಶ")
-    tag_water = t("WATER", "ನೀರು")
+    tag_water = t("IRRIGATION", "ನೀರಾವರಿ")
     st.markdown(
         f"""
         <div class="hero-panel">
           <div class="eyebrow">{eyebrow_text}</div>
           <div class="hero-title">{hero_title}</div>
           <p class="hero-copy">{hero_copy}</p>
-          <div class="hero-tags"><span class="hero-tag">{tag_soil}</span><span class="hero-tag">{tag_season}</span><span class="hero-tag">{tag_region}</span><span class="hero-tag">{tag_water}</span></div>
+          <div class="hero-tags"><span class="hero-tag">{tag_district}</span><span class="hero-tag">{tag_soil}</span><span class="hero-tag">{tag_season}</span><span class="hero-tag">{tag_water}</span></div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -455,7 +796,10 @@ for col, crop_name in zip(show_cols, showcase):
 section_left, section_right = st.columns([2.8, 1])
 with section_left:
     sec_title = t("Find a crop for your field", "ನಿಮ್ಮ ಹೊಲಕ್ಕೆ ಬೆಳೆಯನ್ನು ಹುಡುಕಿ")
-    sec_copy = t("Add a few details to view ranked crop options.", "ಶ್ರೇಣೀಕೃತ ಬೆಳೆ ಆಯ್ಕೆಗಳನ್ನು ನೋಡಲು ಕೆಲವು ವಿವರಗಳನ್ನು ನಮೂದಿಸಿ.")
+    sec_copy = t(
+        "Start by choosing your district—we automatically map its regional rainfall and suggest its common soil type.",
+        "ಮೊದಲು ನಿಮ್ಮ ಜಿಲ್ಲೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ—ನಾವು ಅದರ ಪ್ರದೇಶದ ಸರಾಸರಿ ಮಳೆ ಮತ್ತು ಸಾಮಾನ್ಯ ಮಣ್ಣಿನ ಪ್ರಕಾರವನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಹೊಂದಿಸುತ್ತೇವೆ."
+    )
     st.markdown(f'<div class="section-head"><div><div class="section-title">{sec_title}</div><div class="section-copy">{sec_copy}</div></div></div>', unsafe_allow_html=True)
 with section_right:
     model_label = t("Prediction model", "ಊಹೆ ಮಾದರಿ")
@@ -469,59 +813,105 @@ if model_warning:
     with st.expander(t("View TabPFN loading details", "TabPFN ಲೋಡಿಂಗ್ ವಿವರಗಳನ್ನು ನೋಡಿ")):
         st.code(model_warning)
 
-saved_soil = str(st.session_state.get("soil_type", "")).strip().lower()
-default_soil_index = next(
-    (i for i, val in enumerate(soil_values) if val.strip().lower() == saved_soil),
-    0,
-)
-
-with st.form("crop_recommendation_form"):
+with st.container(border=True):
     st.markdown(f"**{t('Field details', 'ಹೊಲದ ವಿವರಗಳು')}**")
     st.caption(t(
-        "Enter the soil type, growing season, region of Karnataka and available water for your field.",
-        "ನಿಮ್ಮ ಹೊಲದ ಮಣ್ಣಿನ ಪ್ರಕಾರ, ಬೆಳೆಯುವ ಋತು, ಕರ್ನಾಟಕದ ಪ್ರದೇಶ ಮತ್ತು ಲಭ್ಯವಿರುವ ನೀರನ್ನು ನಮೂದಿಸಿ."
+        "Step 1: Location & Soil · Step 2: Season & Irrigation Access",
+        "ಹಂತ 1: ಸ್ಥಳ ಮತ್ತು ಮಣ್ಣು · ಹಂತ 2: ಋತು ಮತ್ತು ನೀರಾವರಿ ಲಭ್ಯತೆ"
     ))
-    col1, col2 = st.columns(2, gap="large")
-    with col1:
+
+    row1_col1, row1_col2 = st.columns(2, gap="large")
+    with row1_col1:
+        selected_district = st.selectbox(
+            t("1. District (Karnataka)", "1. ಜಿಲ್ಲೆ (ಕರ್ನಾಟಕ)"),
+            district_list,
+            key="crop_district_select",
+            on_change=on_district_change,
+            format_func=tr_district,
+            help=t(
+                "Your district maps to its Karnataka agro-climatic region and typical annual rainfall.",
+                "ನಿಮ್ಮ ಜಿಲ್ಲೆಯನ್ನು ಕರ್ನಾಟಕದ ಕೃಷಿ-ಹವಾಮಾನ ಪ್ರದೇಶ ಮತ್ತು ಸರಾಸರಿ ವಾರ್ಷಿಕ ಮಳೆಗೆ ಹೊಂದಿಸಲಾಗುತ್ತದೆ."
+            ),
+        )
+    with row1_col2:
         soil = st.selectbox(
-            t("Soil type", "ಮಣ್ಣಿನ ಪ್ರಕಾರ"),
+            t("2. Soil type", "2. ಮಣ್ಣಿನ ಪ್ರಕಾರ"),
             soil_values,
-            index=default_soil_index,
+            key="crop_soil_select",
+            on_change=on_soil_manual_change,
             format_func=tr_soil_display,
             help=t(
-                "Choose the soil category that best describes the field.",
-                "ನಿಮ್ಮ ಹೊಲಕ್ಕೆ ಹೆಚ್ಚು ಹೊಂದಿಕೆಯಾಗುವ ಮಣ್ಣಿನ ಪ್ರಕಾರವನ್ನು ಆಯ್ಕೆಮಾಡಿ."
+                "Pre-selected from your district or Soil Analysis result. Change it if your farm has a different soil.",
+                "ನಿಮ್ಮ ಜಿಲ್ಲೆ ಅಥವಾ ಮಣ್ಣಿನ ವಿಶ್ಲೇಷಣೆಯ ಆಧಾರದ ಮೇಲೆ ಆಯ್ಕೆ ಮಾಡಲಾಗಿದೆ. ನಿಮ್ಮ ಹೊಲದಲ್ಲಿ ಬೇರೆ ಮಣ್ಣಿದ್ದರೆ ಬದಲಾಯಿಸಿ."
             ),
         )
-        selected_region = st.selectbox(
-            t("Region of Karnataka", "ಕರ್ನಾಟಕದ ಪ್ರದೇಶ"),
-            list(KARNATAKA_REGIONS.keys()),
-            index=2,
-            format_func=tr_region_option,
-            help=t(
-                "Each Karnataka region is mapped to its typical annual rainfall for the prediction model.",
-                "ಊಹೆ ಮಾದರಿಗಾಗಿ ಕರ್ನಾಟಕದ ಪ್ರತಿಯೊಂದು ಪ್ರದೇಶವನ್ನು ಅದರ ಸರಾಸರಿ ವಾರ್ಷಿಕ ಮಳೆಯ ಪ್ರಮಾಣಕ್ಕೆ ಹೊಂದಿಸಲಾಗಿದೆ."
-            ),
-        )
-        rainfall = KARNATAKA_REGIONS[selected_region]["rainfall_mm"]
-    with col2:
+        if st.session_state.get("soil_auto_source") == "analysis":
+            st.markdown(
+                f'<span class="sync-badge">✓ {t("Pre-filled from Soil Analysis", "ಮಣ್ಣಿನ ವಿಶ್ಲೇಷಣೆಯಿಂದ ಸ್ವಯಂ ಭರ್ತಿ")}</span>',
+                unsafe_allow_html=True,
+            )
+
+    row2_col1, row2_col2 = st.columns(2, gap="large")
+    with row2_col1:
         season = st.selectbox(
-            t("Growing season", "ಬೆಳೆಯುವ ಋತು"),
+            t("3. Growing season", "3. ಬೆಳೆಯುವ ಋತು"),
             season_values,
-            format_func=tr_season_display,
+            key="crop_season_select",
+            format_func=tr_season_option,
+            help=t(
+                "Choose the cropping season when you plan to sow.",
+                "ನೀವು ಬಿತ್ತನೆ ಮಾಡಲು ಯೋಜಿಸಿರುವ ಕೃಷಿ ಋತುವನ್ನು ಆಯ್ಕೆಮಾಡಿ."
+            ),
         )
+    with row2_col2:
         availability = st.selectbox(
-            t("Water availability", "ನೀರಿನ ಲಭ್ಯತೆ"),
+            t("4. Irrigation / Water availability", "4. ನೀರಾವರಿ / ನೀರಿನ ಲಭ್ಯತೆ"),
             ["Low", "Medium", "High"],
             index=1,
-            format_func=tr_water,
+            key="crop_water_select",
+            format_func=tr_water_option,
             help=t(
-                "This input is checked separately against the crop reference profiles.",
-                "ಈ ಮಾಹಿತಿಯನ್ನು ಬೆಳೆ ಉಲ್ಲೇಖ ವಿವರಗಳೊಂದಿಗೆ ಪ್ರತ್ಯೇಕವಾಗಿ ಹೋಲಿಸಿ ಪರಿಶೀಲಿಸಲಾಗುತ್ತದೆ."
+                "Irrigation access is checked separately against crop water-demand profiles (independent of rainfall).",
+                "ನೀರಾವರಿ ಲಭ್ಯತೆಯನ್ನು ಬೆಳೆಗಳ ನೀರಿನ ಬೇಡಿಕೆ ಉಲ್ಲೇಖಗಳೊಂದಿಗೆ ಪ್ರತ್ಯೇಕವಾಗಿ ಪರಿಶೀಲಿಸಲಾಗುತ್ತದೆ."
             ),
         )
-    submitted = st.form_submit_button(
+
+    dist_info = KARNATAKA_DISTRICTS[selected_district]
+    selected_region = dist_info["region"]
+    rainfall = dist_info["rainfall_mm"]
+    typical_soils_text = t(dist_info["soil_label_en"], dist_info["soil_label_kn"])
+
+    st.markdown(
+        f'<div class="context-strip">'
+        f'<b>📍 {html.escape(tr_district(selected_district))}</b> · '
+        f'{html.escape(tr_region_name(selected_region))} &nbsp;|&nbsp; '
+        f'<b>{t("Typical soils:", "ಸಾಮಾನ್ಯ ಮಣ್ಣು:")}</b> {html.escape(typical_soils_text)} &nbsp;|&nbsp; '
+        f'<b>{t("Mapped avg. rainfall:", "ಸರಾಸರಿ ಮಳೆ:")}</b> ~{int(rainfall):,} {t("mm/yr", "ಮಿ.ಮೀ/ವರ್ಷ")}'
+        f'</div>',
+        unsafe_allow_html=True,
+    )
+
+    # Soft domain sanity checks (informational only; never blocks submission)
+    if not is_soil_typical_for_district(soil, selected_district):
+        st.warning(t(
+            f"{soil} soil is uncommon in {selected_district} (typical soils: {dist_info['soil_label_en']}). Keep it if you confirmed it on your field.",
+            f"{tr_district(selected_district)} ಜಿಲ್ಲೆಯಲ್ಲಿ {tr_soil_display(soil)} ವಿರಳ (ಸಾಮಾನ್ಯ ಮಣ್ಣು: {dist_info['soil_label_kn']}). ನಿಮ್ಮ ಹೊಲದಲ್ಲಿ ಇದೇ ಮಣ್ಣಿದ್ದರೆ ಮುಂದುವರೆಯಿರಿ."
+        ))
+
+    if season.strip().lower() in ("zaid", "summer") and availability == "Low":
+        st.warning(t(
+            "Zaid (summer) planting with rainfed-only (Low) water availability carries high drought risk. Consider drought-tolerant crops or supplemental irrigation.",
+            "ಬೇಸಿಗೆ (ಜೈದ್) ಋತುವಿನಲ್ಲಿ ಮಳೆಯಾಶ್ರಿತ (ಕಡಿಮೆ) ನೀರಿನ ಲಭ್ಯತೆಯೊಂದಿಗೆ ಬಿತ್ತನೆ ಮಾಡುವುದು ಬರದ ಅಪಾಯವನ್ನು ಹೆಚ್ಚಿಸುತ್ತದೆ. ಬರ ನಿರೋಧಕ ಬೆಳೆಗಳು ಅಥವಾ ನೀರಾವರಿಯನ್ನು ಪರಿಗಣಿಸಿ."
+        ))
+    elif season.strip().lower() in ("rabi", "winter") and availability == "Low" and rainfall < 750:
+        st.info(t(
+            f"Rabi in {selected_district} with rainfed-only water relies mainly on post-monsoon soil moisture.",
+            f"{tr_district(selected_district)} ಜಿಲ್ಲೆಯಲ್ಲಿ ರಬಿ ಋತುವಿನಲ್ಲಿ ಮಳೆಯಾಶ್ರಿತ ಕೃಷಿ ಮುಖ್ಯವಾಗಿ ಮಣ್ಣಿನ ಉಳಿಕೆ ತೇವಾಂಶದ ಮೇಲೆ ಅವಲಂಬಿತವಾಗಿರುತ್ತದೆ."
+        ))
+
+    submitted = st.button(
         t("🌱  Recommend crops", "🌱  ಬೆಳೆಗಳನ್ನು ಶಿಫಾರಸು ಮಾಡಿ"),
+        type="primary",
         use_container_width=True,
     )
 
@@ -579,9 +969,10 @@ if submitted:
             "ranked": ranked,
             "low_cut": low_cut,
             "high_cut": high_cut,
+            "district": selected_district,
+            "region": selected_region,
             "soil": soil,
             "season": season,
-            "region": selected_region,
             "rainfall": rainfall,
             "availability": availability,
         }
@@ -602,31 +993,37 @@ elif "crop_result" in st.session_state:
         f'<div class="result-heading">{t("Your crop recommendations", "ನಿಮ್ಮ ಬೆಳೆ ಶಿಫಾರಸುಗಳು")}</div>',
         unsafe_allow_html=True,
     )
+    district_key = result.get("district")
+    region_key = result.get("region")
+    if district_key:
+        location_summary = html.escape(t(
+            f'{tr_district(district_key)} · {tr_region_name(region_key)} (~{int(result["rainfall"]):,} mm avg.)',
+            f'{tr_district(district_key)} · {tr_region_name(region_key)} (~{int(result["rainfall"]):,} ಮಿ.ಮೀ ಸರಾಸರಿ)'
+        ))
+    elif region_key:
+        location_summary = html.escape(t(
+            f'{tr_region_name(region_key)} (~{int(result["rainfall"]):,} mm avg.)',
+            f'{tr_region_name(region_key)} (~{int(result["rainfall"]):,} ಮಿ.ಮೀ ಸರಾಸರಿ)'
+        ))
+    else:
+        location_summary = t(
+            f'{result["rainfall"]:,.1f} mm rainfall',
+            f'{result["rainfall"]:,.1f} ಮಿ.ಮೀ ಮಳೆ'
+        )
     soil_en = result["soil"] if "soil" in result["soil"].lower() else f'{result["soil"]} soil'
     soil_summary = html.escape(t(soil_en, tr_soil_display(result["soil"])))
     season_summary = html.escape(t(
         f'{result["season"]} season',
         f'{tr_season_display(result["season"])} ಋತು'
     ))
-    region_key = result.get("region")
-    if region_key:
-        region_summary = html.escape(t(
-            f'{tr_region_short(region_key)} (~{int(result["rainfall"]):,} mm avg.)',
-            f'{tr_region_short(region_key)} (~{int(result["rainfall"]):,} ಮಿ.ಮೀ ಸರಾಸರಿ)'
-        ))
-    else:
-        region_summary = t(
-            f'{result["rainfall"]:,.1f} mm rainfall',
-            f'{result["rainfall"]:,.1f} ಮಿ.ಮೀ ಮಳೆ'
-        )
     water_summary = html.escape(t(
-        f'{result["availability"]} water availability',
-        f'{tr_water(result["availability"])} ನೀರಿನ ಲಭ್ಯತೆ'
+        f'{result["availability"]} irrigation',
+        f'{tr_water(result["availability"])} ನೀರಾವರಿ'
     ))
     profile_label = t("Field profile", "ಹೊಲದ ವಿವರ")
     st.markdown(
-        f'<div class="input-summary"><b>{profile_label}</b> &nbsp; {soil_summary} &nbsp;·&nbsp; '
-        f'{season_summary} &nbsp;·&nbsp; {region_summary} &nbsp;·&nbsp; {water_summary}</div>',
+        f'<div class="input-summary"><b>{profile_label}</b> &nbsp; {location_summary} &nbsp;·&nbsp; '
+        f'{soil_summary} &nbsp;·&nbsp; {season_summary} &nbsp;·&nbsp; {water_summary}</div>',
         unsafe_allow_html=True,
     )
 
@@ -667,10 +1064,10 @@ elif "crop_result" in st.session_state:
 
     with st.expander(t("Water availability reference check", "ನೀರಿನ ಲಭ್ಯತೆ ಉಲ್ಲೇಖ ಪರಿಶೀಲನೆ")):
         st.write(t(
-            f"Selected water availability: **{result['availability']}**. "
+            f"Selected irrigation / water availability: **{result['availability']}**. "
             "This is a separate, rule-based comparison using the supplied crop-reference table. "
             "It is not an input feature used to train TabPFN or Random Forest.",
-            f"ಆಯ್ಕೆ ಮಾಡಿದ ನೀರಿನ ಲಭ್ಯತೆ: **{tr_water(result['availability'])}**. "
+            f"ಆಯ್ಕೆ ಮಾಡಿದ ನೀರಾವರಿ / ನೀರಿನ ಲಭ್ಯತೆ: **{tr_water(result['availability'])}**. "
             "ಇದು ನೀಡಲಾದ ಬೆಳೆ-ಉಲ್ಲೇಖ ಕೋಷ್ಟಕವನ್ನು ಬಳಸುವ ಪ್ರತ್ಯೇಕ ನಿಯಮ-ಆಧಾರಿತ ಹೋಲಿಕೆಯಾಗಿದೆ. "
             "ಇದು TabPFN ಅಥವಾ Random Forest ತರಬೇತಿಗೆ ಬಳಸಿದ ಇನ್‌ಪುಟ್ ಅಲ್ಲ."
         ))
@@ -724,6 +1121,6 @@ elif "crop_result" in st.session_state:
             f"ಮಾದರಿ: {model_name} · ತರಬೇತಿ ಸಾಲುಗಳು: {train_text} · ಪರೀಕ್ಷಾ ಸಾಲುಗಳು: {test_text} · ಬೆಳೆ ವರ್ಗಗಳು: {class_count}"
         ))
         st.caption(t(
-            "These results measure historical crop-label prediction from soil type, season and region-mapped rainfall. They are not validated four-input crop-suitability or yield estimates.",
-            "ಈ ಫಲಿತಾಂಶಗಳು ಮಣ್ಣಿನ ಪ್ರಕಾರ, ಋತು ಮತ್ತು ಪ್ರದೇಶದ ಸರಾಸರಿ ಮಳೆಯ ಆಧಾರದ ಮೇಲೆ ಹಿಂದಿನ ಬೆಳೆ-ಲೇಬಲ್ ಊಹೆಯನ್ನು ಅಳೆಯುತ್ತವೆ. ಇವು ದೃಢೀಕರಿಸಿದ ನಾಲ್ಕು-ಇನ್‌ಪುಟ್ ಬೆಳೆ-ಸೂಕ್ತತೆ ಅಥವಾ ಇಳುವರಿ ಅಂದಾಜುಗಳಲ್ಲ."
+            "These results measure historical crop-label prediction from soil type, season and district-mapped rainfall. They are not validated four-input crop-suitability or yield estimates.",
+            "ಈ ಫಲಿತಾಂಶಗಳು ಮಣ್ಣಿನ ಪ್ರಕಾರ, ಋತು ಮತ್ತು ಜಿಲ್ಲೆಯ ಸರಾಸರಿ ಮಳೆಯ ಆಧಾರದ ಮೇಲೆ ಹಿಂದಿನ ಬೆಳೆ-ಲೇಬಲ್ ಊಹೆಯನ್ನು ಅಳೆಯುತ್ತವೆ. ಇವು ದೃಢೀಕರಿಸಿದ ನಾಲ್ಕು-ಇನ್‌ಪುಟ್ ಬೆಳೆ-ಸೂಕ್ತತೆ ಅಥವಾ ಇಳುವರಿ ಅಂದಾಜುಗಳಲ್ಲ."
         ))
