@@ -1,12 +1,12 @@
-from datetime import datetime
+from concurrent.futures import ThreadPoolExecutor
 import html
 import re
 import requests
 import streamlit as st
-from language import t, tr_category, tr_month, tr_season, tr_soil
+from language import t, tr_soil
 
 st.set_page_config(
-    page_title=t("Krishi Market", "ಕೃಷಿ ಮಾರುಕಟ್ಟೆ"),
+    page_title=t("Krishi Market | Krishi Mitra", "ಕೃಷಿ ಮಾರುಕಟ್ಟೆ | ಕೃಷಿ ಮಿತ್ರ"),
     page_icon="🛒",
     layout="wide"
 )
@@ -15,7 +15,7 @@ st.markdown("""
 <style>
 .bh-img-wrap {
     width: 100%;
-    height: 185px;
+    height: 175px;
     background: #ffffff;
     border-radius: 10px;
     display: flex;
@@ -39,238 +39,226 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-ALL_SOILS = ["Alluvial", "Black", "Red", "Laterite", "Clay", "Sandy"]
-SOIL_FILTER_OPTIONS = ["All"] + ALL_SOILS
-SEASON_FILTER_OPTIONS = ["All", "Kharif", "Rabi", "Zaid"]
-CATEGORY_OPTIONS = ["All", "Seeds & Crops", "Soil & Compost", "Fertilizers & Care"]
+SOIL_TYPES = ["Alluvial", "Black", "Red", "Laterite", "Clay", "Sandy"]
+FILTER_OPTIONS = ["All"] + SOIL_TYPES
 
-COLLECTION_LINKS = {
-    "seeds": "https://www.bighaat.com/collections/seeds-online",
-    "soil": "https://www.bighaat.com/collections/soil-and-manure-urban-gardening",
-    "fertilizers": "https://www.bighaat.com/collections/fertilizers",
-}
+BIGHAAT_SEEDS_URL = "https://www.bighaat.com/collections/seeds-online"
+BIGHAAT_FERTILIZERS_URL = "https://www.bighaat.com/collections/fertilizers"
+BIGHAAT_FUNGICIDES_URL = "https://www.bighaat.com/collections/fungicides"
+BIGHAAT_BIOPESTICIDES_URL = "https://www.bighaat.com/collections/orgnaic-or-bio-crop-protection"
 
-PRODUCTS = [
-    {
+SEED_PRODUCTS = {
+    "paddy": {
         "name": "Bioseed Hybrid Paddy 799",
-        "category": "Seeds & Crops",
-        "soils": ["Alluvial", "Clay"],
-        "seasons": ["Rabi", "Kharif"],
-        "keywords": "rice paddy grain",
-        "url": "https://www.bighaat.com/products/bioseed-hybrid-paddy-799",
+        "tag_en": "Seeds · Rice",
+        "tag_kn": "ಬೀಜಗಳು · ಭತ್ತ",
+        "url": "https://www.bighaat.com/products/bioseed-hybrid-paddy-799?pf=paddySeeds",
     },
-    {
+    "wheat": {
         "name": "Shriram Super 111 Wheat",
-        "category": "Seeds & Crops",
-        "soils": ["Alluvial", "Black", "Clay"],
-        "seasons": ["Rabi"],
-        "keywords": "wheat grain winter",
+        "tag_en": "Seeds · Wheat (Rabi)",
+        "tag_kn": "ಬೀಜಗಳು · ಗೋಧಿ (ರಬಿ)",
         "url": "https://www.bighaat.com/products/shriram-super-111-40-kg-wheat-seeds",
     },
-    {
-        "name": "Pioneer Agro Corn (Maize)",
-        "category": "Seeds & Crops",
-        "soils": ["Alluvial", "Red", "Black"],
-        "seasons": ["Kharif", "Rabi"],
-        "keywords": "maize corn grain",
+    "maize": {
+        "name": "Pioneer Agro Maize (Corn)",
+        "tag_en": "Seeds · Maize",
+        "tag_kn": "ಬೀಜಗಳು · ಮೆಕ್ಕೆಜೋಳ",
         "url": "https://www.bighaat.com/products/corn-seed-maize-seed-zea-mays",
     },
-    {
-        "name": "Pioneer Mustard Seed 45S42",
-        "category": "Seeds & Crops",
-        "soils": ["Alluvial", "Sandy", "Red"],
-        "seasons": ["Rabi"],
-        "keywords": "mustard sarson oilseed",
+    "mustard": {
+        "name": "Pioneer Mustard 45S42",
+        "tag_en": "Seeds · Mustard",
+        "tag_kn": "ಬೀಜಗಳು · ಸಾಸಿವೆ",
         "url": "https://www.bighaat.com/products/mustard-pioneer",
     },
-    {
-        "name": "Minhaaz 327 F1 Cucumber",
-        "category": "Seeds & Crops",
-        "soils": ["Alluvial", "Clay", "Sandy"],
-        "seasons": ["Kharif", "Rabi", "Zaid"],
-        "keywords": "cucumber vegetable",
-        "url": "https://www.bighaat.com/products/minhaaz-f1-cucumber",
+    "cucumber": {
+        "name": "Seminis Padmini Cucumber",
+        "tag_en": "Seeds · Cucumber",
+        "tag_kn": "ಬೀಜಗಳು · ಸೌತೆಕಾಯಿ",
+        "url": "https://www.bighaat.com/products/cucumber",
     },
-    {
-        "name": "Zeba Cucumber Seeds",
-        "category": "Seeds & Crops",
-        "soils": ["Alluvial", "Sandy", "Clay"],
-        "seasons": ["Zaid"],
-        "keywords": "cucumber summer vegetable",
-        "url": "https://www.bighaat.com/products/zeba-cucumber",
+    "cotton": {
+        "name": "Bioseed Pulli Cotton BG II",
+        "tag_en": "Seeds · Cotton",
+        "tag_kn": "ಬೀಜಗಳು · ಹತ್ತಿ",
+        "url": "https://www.bighaat.com/products/pulli-cotton-seeds",
     },
-    {
-        "name": "Yuva BG-II Cotton Seeds",
-        "category": "Seeds & Crops",
-        "soils": ["Black", "Alluvial"],
-        "seasons": ["Kharif"],
-        "keywords": "cotton fiber",
-        "url": "https://www.bighaat.com/products/yuva-bg-ii-cotton-bioseed",
-    },
-    {
-        "name": "Mahyco Softee Jowar (Sorghum)",
-        "category": "Seeds & Crops",
-        "soils": ["Black", "Clay", "Red"],
-        "seasons": ["Kharif", "Rabi", "Zaid"],
-        "keywords": "jowar sorghum fodder",
+    "jowar": {
+        "name": "Mahyco Softee Jowar",
+        "tag_en": "Seeds · Sorghum",
+        "tag_kn": "ಬೀಜಗಳು · ಜೋಳ",
         "url": "https://www.bighaat.com/products/mahyco-softee-jowarsorghum-forage-seeds",
     },
-    {
+    "watermelon": {
         "name": "Namdhari NS 295 Watermelon",
-        "category": "Seeds & Crops",
-        "soils": ["Sandy", "Alluvial", "Red"],
-        "seasons": ["Zaid", "Kharif", "Rabi"],
-        "keywords": "watermelon fruit",
-        "url": "https://www.bighaat.com/products/ns-295-watermelon-seeds",
+        "tag_en": "Seeds · Watermelon",
+        "tag_kn": "ಬೀಜಗಳು · ಕಲ್ಲಂಗಡಿ",
+        "url": "https://www.bighaat.com/products/ns-295-watermelon-seeds?variant=41660268609559",
     },
-    {
-        "name": "Jakson 7339 Hybrid Bajra",
-        "category": "Seeds & Crops",
-        "soils": ["Sandy", "Red"],
-        "seasons": ["Kharif", "Zaid"],
-        "keywords": "bajra pearl millet",
-        "url": "https://www.bighaat.com/products/jakson-7339-research-hybrid-bajra-seeds",
-    },
-    {
-        "name": "Indo US 99 M 99 Bajra Seed",
-        "category": "Seeds & Crops",
-        "soils": ["Sandy", "Red"],
-        "seasons": ["Kharif", "Zaid"],
-        "keywords": "bajra pearl millet",
+    "bajra": {
+        "name": "Indo US 99 M 99 Bajra",
+        "tag_en": "Seeds · Pearl Millet",
+        "tag_kn": "ಬೀಜಗಳು · ಸಜ್ಜೆ",
         "url": "https://www.bighaat.com/products/indo-us-99-m-99-bajra-seed",
     },
-    {
-        "name": "Syngenta Saaho TO-3251 Tomato",
-        "category": "Seeds & Crops",
-        "soils": ["Alluvial", "Red", "Black"],
-        "seasons": ["Kharif", "Rabi", "Zaid"],
-        "keywords": "tomato vegetable",
+    "tomato": {
+        "name": "Syngenta Saaho TO-3251",
+        "tag_en": "Seeds · Tomato",
+        "tag_kn": "ಬೀಜಗಳು · ಟೊಮೆಟೊ",
         "url": "https://www.bighaat.com/products/saaho-tomato-to-3251",
     },
-    {
+    "redgram": {
         "name": "Jakson 1008 Redgram (Tur)",
-        "category": "Seeds & Crops",
-        "soils": ["Red", "Black", "Alluvial"],
-        "seasons": ["Kharif"],
-        "keywords": "redgram tur pigeon pea pulse dal",
+        "tag_en": "Seeds · Pigeon Pea",
+        "tag_kn": "ಬೀಜಗಳು · ತೊಗರಿ",
         "url": "https://www.bighaat.com/products/jakson-1008-malamal-research-pigeon-pea-tur-redgram-seeds",
     },
-    {
-        "name": "Amruth Vermicompost",
-        "category": "Soil & Compost",
-        "soils": ALL_SOILS,
-        "seasons": ["Kharif", "Rabi", "Zaid"],
-        "keywords": "soil compost manure organic vermicompost",
-        "url": "https://www.bighaat.com/products/amruth-vermicompost",
-    },
-    {
-        "name": "Samarth Soil2Plant Vermicompost",
-        "category": "Soil & Compost",
-        "soils": ALL_SOILS,
-        "seasons": ["Kharif", "Rabi", "Zaid"],
-        "keywords": "soil compost manure organic vermicompost",
-        "url": "https://www.bighaat.com/products/samarth-soil2plant-vermi-compost-compost",
-    },
-    {
-        "name": "Katyayani Enriched Vermicompost",
-        "category": "Soil & Compost",
-        "soils": ALL_SOILS,
-        "seasons": ["Kharif", "Rabi", "Zaid"],
-        "keywords": "soil compost manure organic vermicompost",
-        "url": "https://www.bighaat.com/products/katyayani-enriched-vermicompost-fertilizer",
-    },
-    {
-        "name": "Coir Seedling Cocopeat Disc",
-        "category": "Soil & Compost",
-        "soils": ["Sandy", "Red", "Laterite"],
-        "seasons": ["Kharif", "Rabi", "Zaid"],
-        "keywords": "cocopeat coir seedling moisture soil",
-        "url": "https://www.bighaat.com/products/coir-seedling-coins-cocopeat-disc-50mm-jiffy-plugs",
-    },
-    {
-        "name": "Multiplex Nisarga (Trichoderma)",
-        "category": "Soil & Compost",
-        "soils": ["Alluvial", "Black", "Red", "Laterite", "Clay"],
-        "seasons": ["Kharif", "Rabi", "Zaid"],
-        "keywords": "trichoderma soil fungus root bio fungicide",
-        "url": "https://www.bighaat.com/products/multiplex-nisarga",
-    },
-    {
-        "name": "Amruth Coffee Grow",
-        "category": "Fertilizers & Care",
-        "soils": ["Laterite", "Red"],
-        "seasons": ["Kharif", "Rabi", "Zaid"],
-        "keywords": "coffee plantation growth bio fertilizer",
-        "url": "https://www.bighaat.com/products/coffee-grow",
-    },
-    {
-        "name": "Multiplex Coconut Special",
-        "category": "Fertilizers & Care",
-        "soils": ["Laterite", "Sandy", "Red", "Alluvial"],
-        "seasons": ["Kharif", "Rabi", "Zaid"],
-        "keywords": "coconut palm micronutrient fertilizer",
-        "url": "https://www.bighaat.com/products/multiplex-coconut-special-multi-micronutrient-fertilizer",
-    },
-    {
-        "name": "Multiplex Manganese",
-        "category": "Fertilizers & Care",
-        "soils": ["Laterite", "Alluvial", "Red"],
-        "seasons": ["Kharif", "Rabi", "Zaid"],
-        "keywords": "tea cereal manganese micronutrient fertilizer",
-        "url": "https://www.bighaat.com/products/multiplex-manganese-micronutrient-fertilizer?pf=multiplexBrandRepublicDaySale",
-    },
-    {
-        "name": "Amruth Allied (Rhizobium)",
-        "category": "Fertilizers & Care",
-        "soils": ["Black", "Red", "Alluvial"],
-        "seasons": ["Kharif", "Rabi"],
-        "keywords": "rhizobium legume pulse groundnut bio fertilizer",
-        "url": "https://www.bighaat.com/products/allied-liquid-nitrogen-fixing-bacteria",
-    },
-    {
-        "name": "Katyayani Humic & Fulvic Acid 98%",
-        "category": "Fertilizers & Care",
-        "soils": ALL_SOILS,
-        "seasons": ["Kharif", "Rabi", "Zaid"],
-        "keywords": "humic fulvic soil conditioner fertilizer root",
-        "url": "https://www.bighaat.com/products/katyayani-activated-humic-fulvic-acid-fertilizer",
-    },
-    {
+}
+
+FERTILIZER_PRODUCTS = {
+    "npk_bhumi": {
         "name": "Bhumi Fertimix 19:19:19",
-        "category": "Fertilizers & Care",
-        "soils": ALL_SOILS,
-        "seasons": ["Kharif", "Rabi", "Zaid"],
-        "keywords": "npk 19:19:19 fertilizer water soluble",
+        "tag_en": "Water-Soluble Fertilizer · Balanced NPK",
+        "tag_kn": "ನೀರಿನಲ್ಲಿ ಕರಗುವ ಗೊಬ್ಬರ · ಸಮತೋಲಿತ NPK",
         "url": "https://www.bighaat.com/products/bhumi-fertimix-19-19-19",
     },
-]
+    "npk_pramukh": {
+        "name": "Multiplex Pramukh 19:19:19",
+        "tag_en": "Complex NPK Fertilizer · Vegetative Growth",
+        "tag_kn": "ಸಂಕೀರ್ಣ NPK ಗೊಬ್ಬರ · ಬೆಳೆ ಬೆಳವಣಿಗೆಗೆ",
+        "url": "https://www.bighaat.com/products/multiplex-pramukh-19-19-19-fertilizer",
+    },
+    "npk_pk": {
+        "name": "Multiplex Multi PK 0:52:34",
+        "tag_en": "Fertilizer · Flowering & Root Strength",
+        "tag_kn": "ರಸಗೊಬ್ಬರ · ಹೂಬಿಡುವಿಕೆ ಮತ್ತು ಬೇರು ಬಲಕ್ಕೆ",
+        "url": "https://www.bighaat.com/products/multiplex-multi-pk-0-52-34-fertilizer?pf=pushRedChilliCropKarnataka",
+    },
+    "zinc_talwar": {
+        "name": "Crystal Talwar Zinc EDTA 12%",
+        "tag_en": "Micronutrient · Chelated Zinc",
+        "tag_kn": "ಸೂಕ್ಷ್ಮ ಪೋಷಕಾಂಶ · ಜಿಂಕ್ EDTA 12%",
+        "url": "https://www.bighaat.com/collections/agricultural-products-ab/products/talwar-zinc-super-14",
+    },
+    "rhizobium": {
+        "name": "Vijaya N Freelancer Rhizobium",
+        "tag_en": "Bio-Fertilizer · Nitrogen Fixation",
+        "tag_kn": "ಜೈವಿಕ ಗೊಬ್ಬರ · ಸಾರಜನಕ ಸ್ಥಿರೀಕರಣ",
+        "url": "https://www.bighaat.com/products/vijaya-n-freelancer-rhizobium-bio-fertilizers?pf=vijayaAgroCropNutritionProducts",
+    },
+    "humic": {
+        "name": "Katyayani Humic & Fulvic Acid 98%",
+        "tag_en": "Soil Conditioner · Root & Soil Health",
+        "tag_kn": "ಮಣ್ಣು ಸುಧಾರಕ · ಬೇರು ಮತ್ತು ಮಣ್ಣಿನ ಆರೋಗ್ಯ",
+        "url": "https://www.bighaat.com/products/katyayani-activated-humic-fulvic-acid-fertilizer",
+    },
+    "vermicompost_amruth": {
+        "name": "Amruth Vermicompost",
+        "tag_en": "Organic Manure · Soil Fertility",
+        "tag_kn": "ಸಾವಯವ ಗೊಬ್ಬರ · ಮಣ್ಣಿನ ಫಲವತ್ತತೆ",
+        "url": "https://www.bighaat.com/products/amruth-vermicompost",
+    },
+    "vermicompost_samarth": {
+        "name": "Samarth Soil2Plant Vermicompost",
+        "tag_en": "Organic Manure · Soil Aeration",
+        "tag_kn": "ಎರೆಹುಳು ಗೊಬ್ಬರ · ಮಣ್ಣು ಸಡಿಲಗೊಳಿಸಲು",
+        "url": "https://www.bighaat.com/products/samarth-soil2plant-vermi-compost-compost",
+    },
+    "vermicompost_katyayani": {
+        "name": "Katyayani Enriched Vermicompost",
+        "tag_en": "Organic Manure · Nutrient Boost",
+        "tag_kn": "ಸಾವಯವ ಗೊಬ್ಬರ · ಪೋಷಕಾಂಶ ವೃದ್ಧಿ",
+        "url": "https://www.bighaat.com/products/katyayani-enriched-vermicompost-fertilizer",
+    },
+    "cocopeat": {
+        "name": "Coir Seedling Cocopeat Disc",
+        "tag_en": "Soil Care · Moisture Retention",
+        "tag_kn": "ಮಣ್ಣಿನ ಆರೈಕೆ · ತೇವಾಂಶ ಹಿಡಿದಿಡಲು",
+        "url": "https://www.bighaat.com/products/coir-seedling-coins-cocopeat-disc-50mm-jiffy-plugs",
+    },
+}
 
-def get_auto_season():
-    month = datetime.now().month
-    if month in (6, 7, 8, 9, 10):
-        return "Kharif"
-    if month in (11, 12, 1, 2):
-        return "Rabi"
-    return "Zaid"
+PESTICIDE_PRODUCTS = {
+    "saaf": {
+        "name": "UPL Saaf Fungicide",
+        "tag_en": "Fungicide · Leaf Spot, Blast & Blight",
+        "tag_kn": "ಶಿಲೀಂಧ್ರನಾಶಕ · ಎಲೆ ಚುಕ್ಕೆ ಮತ್ತು ಬ್ಲೈಟ್ ನಿಯಂತ್ರಣ",
+        "url": "https://www.bighaat.com/products/upl-saaf-fungicide",
+    },
+    "bavistin": {
+        "name": "Crystal Bavistin Fungicide",
+        "tag_en": "Systemic Fungicide · Broad Disease Control",
+        "tag_kn": "ಶಿಲೀಂಧ್ರನಾಶಕ · ಶಿಲೀಂಧ್ರ ರೋಗ ನಿಯಂತ್ರಣ",
+        "url": "https://www.bighaat.com/products/biostadt-bavistin-fungicide",
+    },
+    "amistar_top": {
+        "name": "Syngenta Amistar Top Fungicide",
+        "tag_en": "Fungicide · Powdery Mildew & Blight",
+        "tag_kn": "ಶಿಲೀಂಧ್ರನಾಶಕ · ಬೂದು ರೋಗ ಮತ್ತು ಬ್ಲೈಟ್",
+        "url": "https://www.bighaat.com/products/amistar-top-fungicide",
+    },
+    "trichoderma": {
+        "name": "Multiplex Nisarga (Trichoderma)",
+        "tag_en": "Bio-Fungicide · Soil-Borne Root Rot",
+        "tag_kn": "ಜೈವಿಕ ಶಿಲೀಂಧ್ರನಾಶಕ · ಬೇರು ಕೊಳೆ ರೋಗ ನಿಯಂತ್ರಣ",
+        "url": "https://www.bighaat.com/products/multiplex-nisarga",
+    },
+    "neem_oil": {
+        "name": "Katyayani Activated Neem Oil",
+        "tag_en": "Bio-Pesticide · Sucking Pests & Larvae",
+        "tag_kn": "ಜೈವಿಕ ಕೀಟನಾಶಕ · ರಸ ಹೀರುವ ಕೀಟಗಳ ನಿಯಂತ್ರಣ",
+        "url": "https://www.bighaat.com/products/katyayani-activated-neem-oil-bio-pesticide",
+    },
+    "coragen": {
+        "name": "FMC Coragen Insecticide",
+        "tag_en": "Insecticide · Stem Borer & Caterpillars",
+        "tag_kn": "ಕೀಟನಾಶಕ · ಕಾಂಡ ಕೊರಕ ಮತ್ತು ಹುಳು ನಿಯಂತ್ರಣ",
+        "url": "https://www.bighaat.com/products/coragen-dupont",
+    },
+    "confidor": {
+        "name": "Bayer Confidor Insecticide",
+        "tag_en": "Systemic Insecticide · Aphids, Jassids & Thrips",
+        "tag_kn": "ಕೀಟನಾಶಕ · ಹೇನು, ಜಿಗಿಹುಳು ಮತ್ತು ಥ್ರಿಪ್ಸ್ ನಿಯಂತ್ರಣ",
+        "url": "https://www.bighaat.com/products/confidor",
+    },
+}
 
-def format_soil_list(soils):
-    if len(soils) == len(ALL_SOILS):
-        return tr_soil("All Soils")
-    return ", ".join(tr_soil(s) for s in soils)
+SOIL_SEEDS = {
+    "Alluvial": ["paddy", "wheat", "maize", "mustard"],
+    "Black": ["cotton", "jowar", "wheat", "maize"],
+    "Red": ["redgram", "maize", "tomato", "mustard"],
+    "Laterite": ["redgram", "tomato", "maize"],
+    "Clay": ["paddy", "wheat", "cucumber", "cotton"],
+    "Sandy": ["watermelon", "bajra", "cucumber", "mustard"],
+}
 
-def format_season_list(seasons):
-    if len(seasons) == 3:
-        return tr_season("All Seasons")
-    return ", ".join(tr_season(s) for s in seasons)
+SOIL_FERTILIZERS = {
+    "Alluvial": ["npk_bhumi", "npk_pramukh", "zinc_talwar"],
+    "Black": ["humic", "rhizobium", "npk_pk"],
+    "Red": ["vermicompost_amruth", "rhizobium", "npk_pramukh"],
+    "Laterite": ["vermicompost_katyayani", "humic", "cocopeat"],
+    "Clay": ["vermicompost_samarth", "humic", "zinc_talwar"],
+    "Sandy": ["cocopeat", "vermicompost_amruth", "npk_bhumi"],
+}
 
-@st.cache_data(ttl=3600, show_spinner=False)
-def get_bighaat_image(product_url):
+SOIL_PESTICIDES = {
+    "Alluvial": ["saaf", "coragen", "neem_oil"],
+    "Black": ["confidor", "coragen", "bavistin"],
+    "Red": ["neem_oil", "saaf", "amistar_top"],
+    "Laterite": ["trichoderma", "bavistin", "neem_oil"],
+    "Clay": ["trichoderma", "saaf", "coragen"],
+    "Sandy": ["neem_oil", "amistar_top", "confidor"],
+}
+
+
+def fetch_bighaat_image_raw(product_url):
     base_url = product_url.split("?")[0].rstrip("/")
     headers = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36"
     }
     try:
-        resp = requests.get(f"{base_url}.json", headers=headers, timeout=6)
+        resp = requests.get(f"{base_url}.json", headers=headers, timeout=3)
         if resp.status_code == 200:
             product = resp.json().get("product", {})
             image = product.get("image") or {}
@@ -283,7 +271,7 @@ def get_bighaat_image(product_url):
     except Exception:
         pass
     try:
-        resp = requests.get(product_url, headers=headers, timeout=6)
+        resp = requests.get(product_url, headers=headers, timeout=3)
         if resp.status_code == 200:
             match = re.search(
                 r'property=["\']og:image(?::secure_url)?["\']\s+content=["\']([^"\']+)["\']',
@@ -301,75 +289,22 @@ def get_bighaat_image(product_url):
         pass
     return None
 
-st.title(t("🛒 Krishi Market", "🛒 ಕೃಷಿ ಮಾರುಕಟ್ಟೆ"))
 
-now = datetime.now()
-current_season = get_auto_season()
-month_display = tr_month(now.month, now.strftime("%B"))
-season_display = tr_season(current_season)
+@st.cache_data(ttl=3600, show_spinner=False)
+def get_bighaat_images(urls):
+    with ThreadPoolExecutor(max_workers=6) as executor:
+        results = list(executor.map(fetch_bighaat_image_raw, urls))
+    return dict(zip(urls, results))
 
-st.caption(t(
-    f"Current season ({month_display} {now.year}): {season_display} · Prices, stock, and orders are handled directly on BigHaat.",
-    f"ಪ್ರಸ್ತುತ ಋತು ({month_display} {now.year}): {season_display} · ಬೆಲೆ, ಲಭ್ಯತೆ ಮತ್ತು ಆರ್ಡರ್‌ಗಳನ್ನು ನೇರವಾಗಿ BigHaat ನಲ್ಲಿ ನಿರ್ವಹಿಸಲಾಗುತ್ತದೆ."
-))
 
-saved_soil = st.session_state.get("soil_type", "All")
-soil_index = SOIL_FILTER_OPTIONS.index(saved_soil) if saved_soil in SOIL_FILTER_OPTIONS else 0
-
-f1, f2, f3, f4 = st.columns([1.2, 1.2, 1.3, 1.5])
-with f1:
-    selected_soil = st.selectbox(
-        t("Soil Type", "ಮಣ್ಣಿನ ಪ್ರಕಾರ"),
-        SOIL_FILTER_OPTIONS,
-        index=soil_index,
-        format_func=tr_soil
-    )
-with f2:
-    selected_season = st.selectbox(
-        t("Season", "ಋತು"),
-        SEASON_FILTER_OPTIONS,
-        format_func=tr_season
-    )
-with f3:
-    selected_category = st.selectbox(
-        t("Category", "ವರ್ಗ"),
-        CATEGORY_OPTIONS,
-        format_func=tr_category
-    )
-with f4:
-    search_text = st.text_input(
-        t("Search", "ಹುಡುಕಿ"),
-        placeholder=t("paddy, cotton, compost...", "ಭತ್ತ, ಹತ್ತಿ, ಗೊಬ್ಬರ...")
-    )
-
-filtered = []
-query = search_text.strip().lower()
-for item in PRODUCTS:
-    match_soil = selected_soil == "All" or selected_soil in item["soils"]
-    match_season = selected_season == "All" or selected_season in item["seasons"]
-    match_cat = selected_category == "All" or item["category"] == selected_category
-    soil_text = format_soil_list(item["soils"]).lower()
-    match_query = (
-        not query
-        or query in item["name"].lower()
-        or query in item["keywords"]
-        or query in soil_text
-    )
-    if match_soil and match_season and match_cat and match_query:
-        filtered.append(item)
-
-st.divider()
-
-if not filtered:
-    st.info(t(
-        "No matching products for those filters.",
-        "ಈ ಫಿಲ್ಟರ್‌ಗಳಿಗೆ ಹೊಂದಿಕೆಯಾಗುವ ಉತ್ಪನ್ನಗಳಿಲ್ಲ."
-    ))
-else:
+def render_product_cards(product_keys, catalog, button_label):
     placeholder_text = t("🌱 View on BigHaat", "🌱 BigHaat ನಲ್ಲಿ ನೋಡಿ")
+    urls = tuple(catalog[key]["url"] for key in product_keys)
+    image_map = get_bighaat_images(urls)
     cols = st.columns(3)
-    for idx, item in enumerate(filtered):
-        img_url = get_bighaat_image(item["url"])
+    for idx, key in enumerate(product_keys):
+        item = catalog[key]
+        img_url = image_map.get(item["url"])
         safe_url = html.escape(item["url"], quote=True)
         safe_name = html.escape(item["name"], quote=True)
         with cols[idx % 3]:
@@ -390,31 +325,80 @@ else:
                         unsafe_allow_html=True
                     )
                 st.markdown(f"**{item['name']}**")
-                st.caption(f"{t('Soil', 'ಮಣ್ಣು')}: {format_soil_list(item['soils'])}")
-                st.caption(f"{t('Season', 'ಋತು')}: {format_season_list(item['seasons'])}")
-                st.link_button(
-                    t("Buy on BigHaat ↗", "BigHaat ನಲ್ಲಿ ಖರೀದಿಸಿ ↗"),
-                    item["url"],
-                    width="stretch"
-                )
+                st.caption(t(item["tag_en"], item["tag_kn"]))
+                st.link_button(button_label, item["url"], width="stretch")
 
-st.divider()
-b1, b2, b3 = st.columns(3)
-with b1:
-    st.link_button(
-        t("All Seeds on BigHaat ↗", "BigHaat ನಲ್ಲಿ ಎಲ್ಲಾ ಬೀಜಗಳು ↗"),
-        COLLECTION_LINKS["seeds"],
-        width="stretch"
+
+st.title(t("🛒 Krishi Market", "🛒 ಕೃಷಿ ಮಾರುಕಟ್ಟೆ"))
+st.caption(t(
+    "Explore crop seeds, fertilizers, and pesticides separately on BigHaat based on your soil type.",
+    "ನಿಮ್ಮ ಮಣ್ಣಿನ ಪ್ರಕಾರದ ಆಧಾರದ ಮೇಲೆ BigHaat ನಲ್ಲಿ ಬೀಜಗಳು, ರಸಗೊಬ್ಬರಗಳು ಮತ್ತು ಕೀಟನಾಶಕಗಳನ್ನು ಪ್ರತ್ಯೇಕವಾಗಿ ನೋಡಿ."
+))
+
+detected_soil = st.session_state.get("soil_type")
+default_index = FILTER_OPTIONS.index(detected_soil) if detected_soil in SOIL_TYPES else 0
+
+selected_soil = st.selectbox(
+    t("Filter by Soil Type", "ಮಣ್ಣಿನ ಪ್ರಕಾರದ ಮೂಲಕ ಫಿಲ್ಟರ್ ಮಾಡಿ"),
+    FILTER_OPTIONS,
+    index=default_index,
+    format_func=lambda s: t("All Soil Types", "ಎಲ್ಲಾ ಮಣ್ಣಿನ ಪ್ರಕಾರಗಳು") if s == "All" else tr_soil(s)
+)
+
+if detected_soil in SOIL_TYPES and selected_soil == detected_soil:
+    st.success(t(
+        f"Showing products matched to your detected soil: {tr_soil(detected_soil)}",
+        f"ಪತ್ತೆಯಾದ ಮಣ್ಣಿಗೆ ಹೊಂದಿಕೆಯಾಗುವ ಉತ್ಪನ್ನಗಳನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ: {tr_soil(detected_soil)}"
+    ))
+
+seed_keys = list(SEED_PRODUCTS.keys()) if selected_soil == "All" else SOIL_SEEDS[selected_soil]
+fert_keys = list(FERTILIZER_PRODUCTS.keys()) if selected_soil == "All" else SOIL_FERTILIZERS[selected_soil]
+pest_keys = list(PESTICIDE_PRODUCTS.keys()) if selected_soil == "All" else SOIL_PESTICIDES[selected_soil]
+
+seed_tab, fert_tab, pest_tab = st.tabs([
+    t("🌾 Crop Seeds", "🌾 ಬೆಳೆ ಬೀಜಗಳು"),
+    t("🧪 Fertilizers & Soil Care", "🧪 ರಸಗೊಬ್ಬರಗಳು ಮತ್ತು ಮಣ್ಣಿನ ಆರೈಕೆ"),
+    t("🛡️ Pesticides & Crop Protection", "🛡️ ಕೀಟನಾಶಕಗಳು ಮತ್ತು ಬೆಳೆ ರಕ್ಷಣೆ"),
+])
+
+with seed_tab:
+    render_product_cards(
+        seed_keys,
+        SEED_PRODUCTS,
+        t("Buy Seeds on BigHaat ↗", "BigHaat ನಲ್ಲಿ ಬೀಜ ಖರೀದಿಸಿ ↗")
     )
-with b2:
     st.link_button(
-        t("Soil & Manure on BigHaat ↗", "BigHaat ನಲ್ಲಿ ಮಣ್ಣು ಮತ್ತು ಗೊಬ್ಬರ ↗"),
-        COLLECTION_LINKS["soil"],
-        width="stretch"
+        t("Browse All Seeds on BigHaat ↗", "BigHaat ನಲ್ಲಿ ಎಲ್ಲಾ ಬೀಜಗಳನ್ನು ನೋಡಿ ↗"),
+        BIGHAAT_SEEDS_URL
     )
-with b3:
+
+with fert_tab:
+    render_product_cards(
+        fert_keys,
+        FERTILIZER_PRODUCTS,
+        t("Buy Fertilizer on BigHaat ↗", "BigHaat ನಲ್ಲಿ ಗೊಬ್ಬರ ಖರೀದಿಸಿ ↗")
+    )
     st.link_button(
-        t("Fertilizers on BigHaat ↗", "BigHaat ನಲ್ಲಿ ರಸಗೊಬ್ಬರಗಳು ↗"),
-        COLLECTION_LINKS["fertilizers"],
-        width="stretch"
+        t("Browse All Fertilizers on BigHaat ↗", "BigHaat ನಲ್ಲಿ ಎಲ್ಲಾ ರಸಗೊಬ್ಬರಗಳನ್ನು ನೋಡಿ ↗"),
+        BIGHAAT_FERTILIZERS_URL
     )
+
+with pest_tab:
+    render_product_cards(
+        pest_keys,
+        PESTICIDE_PRODUCTS,
+        t("Buy Pesticide on BigHaat ↗", "BigHaat ನಲ್ಲಿ ಕೀಟನಾಶಕ ಖರೀದಿಸಿ ↗")
+    )
+    c1, c2 = st.columns(2)
+    with c1:
+        st.link_button(
+            t("Browse Fungicides on BigHaat ↗", "BigHaat ನಲ್ಲಿ ಶಿಲೀಂಧ್ರನಾಶಕಗಳನ್ನು ನೋಡಿ ↗"),
+            BIGHAAT_FUNGICIDES_URL,
+            width="stretch"
+        )
+    with c2:
+        st.link_button(
+            t("Browse Bio-Pesticides on BigHaat ↗", "BigHaat ನಲ್ಲಿ ಜೈವಿಕ ಕೀಟನಾಶಕಗಳನ್ನು ನೋಡಿ ↗"),
+            BIGHAAT_BIOPESTICIDES_URL,
+            width="stretch"
+        )

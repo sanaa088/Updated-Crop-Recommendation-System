@@ -43,6 +43,44 @@ CROP_IMAGE_FILES = {
 FARM_HERO_FILE = CROP_IMAGE_DIR / "farm_hero.webp"
 GENERIC_FIELD_IMAGE = CROP_IMAGE_DIR / "field_generic.webp"
 
+KARNATAKA_REGIONS = {
+    "Coastal Karnataka": {
+        "en": "Coastal Karnataka (Udupi, Dakshina Kannada, Uttara Kannada)",
+        "kn": "ಕರಾವಳಿ ಕರ್ನಾಟಕ (ಉಡುಪಿ, ದಕ್ಷಿಣ ಕನ್ನಡ, ಉತ್ತರ ಕನ್ನಡ)",
+        "short_en": "Coastal Karnataka",
+        "short_kn": "ಕರಾವಳಿ ಕರ್ನಾಟಕ",
+        "rainfall_mm": 3450.0,
+    },
+    "Malnad": {
+        "en": "Malnad / Western Ghats (Kodagu, Chikkamagaluru, Shivamogga, Hassan)",
+        "kn": "ಮಲೆನಾಡು (ಕೊಡಗು, ಚಿಕ್ಕಮಗಳೂರು, ಶಿವಮೊಗ್ಗ, ಹಾಸನ)",
+        "short_en": "Malnad",
+        "short_kn": "ಮಲೆನಾಡು",
+        "rainfall_mm": 2150.0,
+    },
+    "South Interior Karnataka": {
+        "en": "South Interior Karnataka (Bengaluru, Mysuru, Mandya, Tumakuru, Kolar)",
+        "kn": "ದಕ್ಷಿಣ ಒಳನಾಡು (ಬೆಂಗಳೂರು, ಮೈಸೂರು, ಮಂಡ್ಯ, ತುಮಕೂರು, ಕೋಲಾರ)",
+        "short_en": "South Interior Karnataka",
+        "short_kn": "ದಕ್ಷಿಣ ಒಳನಾಡು",
+        "rainfall_mm": 850.0,
+    },
+    "North Interior Karnataka": {
+        "en": "North Interior Karnataka (Belagavi, Dharwad, Kalaburagi, Bidar, Raichur)",
+        "kn": "ಉತ್ತರ ಒಳನಾಡು (ಬೆಳಗಾವಿ, ಧಾರವಾಡ, ಕಲಬುರಗಿ, ಬೀದರ್, ರಾಯಚೂರು)",
+        "short_en": "North Interior Karnataka",
+        "short_kn": "ಉತ್ತರ ಒಳನಾಡು",
+        "rainfall_mm": 730.0,
+    },
+    "Central Dry Karnataka": {
+        "en": "Central Dry Karnataka (Chitradurga, Davanagere, Ballari, Koppal)",
+        "kn": "ಮಧ್ಯ ಒಣ ಪ್ರದೇಶ (ಚಿತ್ರದುರ್ಗ, ದಾವಣಗೆರೆ, ಬಳ್ಳಾರಿ, ಕೊಪ್ಪಳ)",
+        "short_en": "Central Dry Karnataka",
+        "short_kn": "ಮಧ್ಯ ಒಣ ಪ್ರದೇಶ",
+        "rainfall_mm": 620.0,
+    },
+}
+
 CROP_KN = {
     "rice": "ಭತ್ತ",
     "coconut": "ತೆಂಗು",
@@ -140,6 +178,18 @@ def tr_water(value: str) -> str:
     if not is_kannada():
         return text
     return WATER_KN.get(text.strip().lower(), text)
+
+
+def tr_region_option(region_key: str) -> str:
+    info = KARNATAKA_REGIONS[region_key]
+    return t(info["en"], info["kn"])
+
+
+def tr_region_short(region_key: str) -> str:
+    info = KARNATAKA_REGIONS.get(region_key)
+    if not info:
+        return str(region_key)
+    return t(info["short_en"], info["short_kn"])
 
 
 st.set_page_config(
@@ -341,8 +391,6 @@ except Exception as exc:
 
 soil_values = sorted(observations["Soil_Type"].dropna().astype(str).unique().tolist())
 season_values = sorted(observations["Season"].dropna().astype(str).unique().tolist())
-rainfall_values = pd.to_numeric(observations["Rainfall_mm"], errors="coerce").dropna()
-rainfall_median = float(rainfall_values.median()) if not rainfall_values.empty else 1000.0
 
 brand_name = t("Crop Recommendation System", "ಬೆಳೆ ಶಿಫಾರಸು ವ್ಯವಸ್ಥೆ")
 brand_tagline = t("Smarter farming · Better decisions", "ಸ್ಮಾರ್ಟ್ ಕೃಷಿ · ಉತ್ತಮ ನಿರ್ಧಾರಗಳು")
@@ -361,12 +409,12 @@ with hero_text:
     eyebrow_text = t("SMART AGRICULTURE · CROP GUIDANCE", "ಸ್ಮಾರ್ಟ್ ಕೃಷಿ · ಬೆಳೆ ಮಾರ್ಗದರ್ಶನ")
     hero_title = t("Find the right crop for your field.", "ನಿಮ್ಮ ಹೊಲಕ್ಕೆ ಸೂಕ್ತವಾದ ಬೆಳೆಯನ್ನು ಹುಡುಕಿ.")
     hero_copy = t(
-        "Explore crop options using soil type, growing season, expected rainfall and water availability.",
-        "ಮಣ್ಣಿನ ಪ್ರಕಾರ, ಬೆಳೆಯುವ ಋತು, ನಿರೀಕ್ಷಿತ ಮಳೆ ಮತ್ತು ನೀರಿನ ಲಭ್ಯತೆಯನ್ನು ಬಳಸಿ ಸೂಕ್ತ ಬೆಳೆ ಆಯ್ಕೆಗಳನ್ನು ನೋಡಿ."
+        "Explore crop options using soil type, growing season, Karnataka region and water availability.",
+        "ಮಣ್ಣಿನ ಪ್ರಕಾರ, ಬೆಳೆಯುವ ಋತು, ಕರ್ನಾಟಕದ ಪ್ರದೇಶ ಮತ್ತು ನೀರಿನ ಲಭ್ಯತೆಯನ್ನು ಬಳಸಿ ಸೂಕ್ತ ಬೆಳೆ ಆಯ್ಕೆಗಳನ್ನು ನೋಡಿ."
     )
     tag_soil = t("SOIL TYPE", "ಮಣ್ಣಿನ ಪ್ರಕಾರ")
     tag_season = t("SEASON", "ಋತು")
-    tag_rain = t("RAINFALL", "ಮಳೆ")
+    tag_region = t("KARNATAKA REGION", "ಕರ್ನಾಟಕದ ಪ್ರದೇಶ")
     tag_water = t("WATER", "ನೀರು")
     st.markdown(
         f"""
@@ -374,7 +422,7 @@ with hero_text:
           <div class="eyebrow">{eyebrow_text}</div>
           <div class="hero-title">{hero_title}</div>
           <p class="hero-copy">{hero_copy}</p>
-          <div class="hero-tags"><span class="hero-tag">{tag_soil}</span><span class="hero-tag">{tag_season}</span><span class="hero-tag">{tag_rain}</span><span class="hero-tag">{tag_water}</span></div>
+          <div class="hero-tags"><span class="hero-tag">{tag_soil}</span><span class="hero-tag">{tag_season}</span><span class="hero-tag">{tag_region}</span><span class="hero-tag">{tag_water}</span></div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -430,8 +478,8 @@ default_soil_index = next(
 with st.form("crop_recommendation_form"):
     st.markdown(f"**{t('Field details', 'ಹೊಲದ ವಿವರಗಳು')}**")
     st.caption(t(
-        "Enter the soil, growing season, expected rainfall and available water for your field.",
-        "ನಿಮ್ಮ ಹೊಲದ ಮಣ್ಣು, ಬೆಳೆಯುವ ಋತು, ನಿರೀಕ್ಷಿತ ಮಳೆ ಮತ್ತು ಲಭ್ಯವಿರುವ ನೀರನ್ನು ನಮೂದಿಸಿ."
+        "Enter the soil type, growing season, region of Karnataka and available water for your field.",
+        "ನಿಮ್ಮ ಹೊಲದ ಮಣ್ಣಿನ ಪ್ರಕಾರ, ಬೆಳೆಯುವ ಋತು, ಕರ್ನಾಟಕದ ಪ್ರದೇಶ ಮತ್ತು ಲಭ್ಯವಿರುವ ನೀರನ್ನು ನಮೂದಿಸಿ."
     ))
     col1, col2 = st.columns(2, gap="large")
     with col1:
@@ -445,17 +493,17 @@ with st.form("crop_recommendation_form"):
                 "ನಿಮ್ಮ ಹೊಲಕ್ಕೆ ಹೆಚ್ಚು ಹೊಂದಿಕೆಯಾಗುವ ಮಣ್ಣಿನ ಪ್ರಕಾರವನ್ನು ಆಯ್ಕೆಮಾಡಿ."
             ),
         )
-        rainfall = st.number_input(
-            t("Expected rainfall (mm)", "ನಿರೀಕ್ಷಿತ ಮಳೆ (ಮಿ.ಮೀ)"),
-            min_value=0.0,
-            max_value=5000.0,
-            value=round(rainfall_median, 1),
-            step=10.0,
+        selected_region = st.selectbox(
+            t("Region of Karnataka", "ಕರ್ನಾಟಕದ ಪ್ರದೇಶ"),
+            list(KARNATAKA_REGIONS.keys()),
+            index=2,
+            format_func=tr_region_option,
             help=t(
-                "Enter expected or estimated seasonal rainfall in millimetres.",
-                "ಈ ಋತುವಿನಲ್ಲಿ ನಿರೀಕ್ಷಿತ ಅಥವಾ ಅಂದಾಜು ಮಳೆಯ ಪ್ರಮಾಣವನ್ನು ಮಿಲಿಮೀಟರ್‌ಗಳಲ್ಲಿ ನಮೂದಿಸಿ."
+                "Each Karnataka region is mapped to its typical annual rainfall for the prediction model.",
+                "ಊಹೆ ಮಾದರಿಗಾಗಿ ಕರ್ನಾಟಕದ ಪ್ರತಿಯೊಂದು ಪ್ರದೇಶವನ್ನು ಅದರ ಸರಾಸರಿ ವಾರ್ಷಿಕ ಮಳೆಯ ಪ್ರಮಾಣಕ್ಕೆ ಹೊಂದಿಸಲಾಗಿದೆ."
             ),
         )
+        rainfall = KARNATAKA_REGIONS[selected_region]["rainfall_mm"]
     with col2:
         season = st.selectbox(
             t("Growing season", "ಬೆಳೆಯುವ ಋತು"),
@@ -528,8 +576,14 @@ if submitted:
                 "ಮಾದರಿಯಿಂದ ಯಾವುದೇ ಬೆಳೆ ಆಯ್ಕೆಗಳು ಲಭ್ಯವಾಗಲಿಲ್ಲ."
             ))
         st.session_state["crop_result"] = {
-            "ranked": ranked, "low_cut": low_cut, "high_cut": high_cut,
-            "soil": soil, "season": season, "rainfall": rainfall, "availability": availability,
+            "ranked": ranked,
+            "low_cut": low_cut,
+            "high_cut": high_cut,
+            "soil": soil,
+            "season": season,
+            "region": selected_region,
+            "rainfall": rainfall,
+            "availability": availability,
         }
         st.session_state.pop("crop_error", None)
     except Exception as exc:
@@ -554,10 +608,17 @@ elif "crop_result" in st.session_state:
         f'{result["season"]} season',
         f'{tr_season_display(result["season"])} ಋತು'
     ))
-    rain_summary = t(
-        f'{result["rainfall"]:,.1f} mm rainfall',
-        f'{result["rainfall"]:,.1f} ಮಿ.ಮೀ ಮಳೆ'
-    )
+    region_key = result.get("region")
+    if region_key:
+        region_summary = html.escape(t(
+            f'{tr_region_short(region_key)} (~{int(result["rainfall"]):,} mm avg.)',
+            f'{tr_region_short(region_key)} (~{int(result["rainfall"]):,} ಮಿ.ಮೀ ಸರಾಸರಿ)'
+        ))
+    else:
+        region_summary = t(
+            f'{result["rainfall"]:,.1f} mm rainfall',
+            f'{result["rainfall"]:,.1f} ಮಿ.ಮೀ ಮಳೆ'
+        )
     water_summary = html.escape(t(
         f'{result["availability"]} water availability',
         f'{tr_water(result["availability"])} ನೀರಿನ ಲಭ್ಯತೆ'
@@ -565,7 +626,7 @@ elif "crop_result" in st.session_state:
     profile_label = t("Field profile", "ಹೊಲದ ವಿವರ")
     st.markdown(
         f'<div class="input-summary"><b>{profile_label}</b> &nbsp; {soil_summary} &nbsp;·&nbsp; '
-        f'{season_summary} &nbsp;·&nbsp; {rain_summary} &nbsp;·&nbsp; {water_summary}</div>',
+        f'{season_summary} &nbsp;·&nbsp; {region_summary} &nbsp;·&nbsp; {water_summary}</div>',
         unsafe_allow_html=True,
     )
 
@@ -663,6 +724,6 @@ elif "crop_result" in st.session_state:
             f"ಮಾದರಿ: {model_name} · ತರಬೇತಿ ಸಾಲುಗಳು: {train_text} · ಪರೀಕ್ಷಾ ಸಾಲುಗಳು: {test_text} · ಬೆಳೆ ವರ್ಗಗಳು: {class_count}"
         ))
         st.caption(t(
-            "These results measure historical crop-label prediction from soil type, season and rainfall. They are not validated four-input crop-suitability or yield estimates.",
-            "ಈ ಫಲಿತಾಂಶಗಳು ಮಣ್ಣಿನ ಪ್ರಕಾರ, ಋತು ಮತ್ತು ಮಳೆಯ ಆಧಾರದ ಮೇಲೆ ಹಿಂದಿನ ಬೆಳೆ-ಲೇಬಲ್ ಊಹೆಯನ್ನು ಅಳೆಯುತ್ತವೆ. ಇವು ದೃಢೀಕರಿಸಿದ ನಾಲ್ಕು-ಇನ್‌ಪುಟ್ ಬೆಳೆ-ಸೂಕ್ತತೆ ಅಥವಾ ಇಳುವರಿ ಅಂದಾಜುಗಳಲ್ಲ."
+            "These results measure historical crop-label prediction from soil type, season and region-mapped rainfall. They are not validated four-input crop-suitability or yield estimates.",
+            "ಈ ಫಲಿತಾಂಶಗಳು ಮಣ್ಣಿನ ಪ್ರಕಾರ, ಋತು ಮತ್ತು ಪ್ರದೇಶದ ಸರಾಸರಿ ಮಳೆಯ ಆಧಾರದ ಮೇಲೆ ಹಿಂದಿನ ಬೆಳೆ-ಲೇಬಲ್ ಊಹೆಯನ್ನು ಅಳೆಯುತ್ತವೆ. ಇವು ದೃಢೀಕರಿಸಿದ ನಾಲ್ಕು-ಇನ್‌ಪುಟ್ ಬೆಳೆ-ಸೂಕ್ತತೆ ಅಥವಾ ಇಳುವರಿ ಅಂದಾಜುಗಳಲ್ಲ."
         ))
