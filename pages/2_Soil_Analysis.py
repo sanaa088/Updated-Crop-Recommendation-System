@@ -38,7 +38,7 @@ st.markdown("""
 <style>
 .bh-img-wrap {
     width: 100%;
-    height: 185px;
+    height: 175px;
     background: #ffffff;
     border-radius: 10px;
     display: flex;
@@ -59,6 +59,37 @@ st.markdown("""
     font-size: 14px;
     font-weight: 500;
 }
+.crop-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 6px;
+}
+.crop-name-link {
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: #1f5c34 !important;
+    text-decoration: none !important;
+    background: #edf6ee;
+    border: 1px solid #c5dfc9;
+    padding: 6px 12px;
+    border-radius: 8px;
+    display: inline-block;
+}
+.crop-name-link:hover {
+    background: #dff0e2;
+    border-color: #2f7d48;
+}
+.crop-score-badge {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #164a28;
+    background: #e2f2e5;
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -71,144 +102,342 @@ MODEL_PLAN = [
 SOIL_TYPES = ["Alluvial", "Black", "Red", "Laterite", "Clay", "Sandy"]
 MANUAL_OPTIONS = ["Select soil type"] + SOIL_TYPES
 
-BIGHAAT_SEEDS_HOME = "https://www.bighaat.com/collections/seeds-online"
+BIGHAAT_SEEDS_URL = "https://www.bighaat.com/collections/seeds-online"
+BIGHAAT_FERTILIZERS_URL = "https://www.bighaat.com/collections/fertilizers"
+BIGHAAT_FUNGICIDES_URL = "https://www.bighaat.com/collections/fungicides"
+BIGHAAT_BIOPESTICIDES_URL = "https://www.bighaat.com/collections/orgnaic-or-bio-crop-protection"
 
-PRODUCTS = {
-    "paddy": {
-        "name": "Bioseed Hybrid Paddy 799",
-        "tag_en": "Seeds · Rice",
-        "tag_kn": "ಬೀಜಗಳು · ಭತ್ತ",
-        "url": "https://www.bighaat.com/products/bioseed-hybrid-paddy-799?pf=paddySeeds",
+SOIL_CROPS = {
+    "Alluvial": [
+        {
+            "name_en": "Paddy (Rice)",
+            "name_kn": "ಭತ್ತ (ಅಕ್ಕಿ)",
+            "confidence": 94,
+            "note_en": "Fertile silt and moisture retention suit paddy well.",
+            "note_kn": "ಫಲವತ್ತಾದ ಮೆಕ್ಕಲು ಮತ್ತು ತೇವಾಂಶ ಭತ್ತಕ್ಕೆ ಸೂಕ್ತ.",
+            "url": "https://www.bighaat.com/collections/paddy-seeds",
+        },
+        {
+            "name_en": "Wheat",
+            "name_kn": "ಗೋಧಿ",
+            "confidence": 90,
+            "note_en": "High potash and fine loamy texture support strong Rabi growth.",
+            "note_kn": "ಪೊಟ್ಯಾಶ್ ಸಮೃದ್ಧ ಮಣ್ಣು ರಬಿ ಗೋಧಿ ಬೆಳವಣಿಗೆಗೆ ಉತ್ತಮ.",
+            "url": "https://www.bighaat.com/products/shriram-super-111-40-kg-wheat-seeds",
+        },
+        {
+            "name_en": "Maize (Corn)",
+            "name_kn": "ಮೆಕ್ಕೆಜೋಳ",
+            "confidence": 86,
+            "note_en": "Well-drained alluvial plains give steady cob yields.",
+            "note_kn": "ನೀರು ಬಸಿಯುವ ಮೆಕ್ಕಲು ಮಣ್ಣಿನಲ್ಲಿ ಮೆಕ್ಕೆಜೋಳ ಚೆನ್ನಾಗಿ ಬೆಳೆಯುತ್ತದೆ.",
+            "url": "https://www.bighaat.com/products/corn-seed-maize-seed-zea-mays",
+        },
+        {
+            "name_en": "Mustard",
+            "name_kn": "ಸಾಸಿವೆ",
+            "confidence": 82,
+            "note_en": "Grows reliably in light alluvial loams during winter.",
+            "note_kn": "ಚಳಿಗಾಲದಲ್ಲಿ ಹಗುರ ಮೆಕ್ಕಲು ಮಣ್ಣಿಗೆ ಸಾಸಿವೆ ಸೂಕ್ತ.",
+            "url": "https://www.bighaat.com/products/mustard-pioneer",
+        },
+    ],
+    "Black": [
+        {
+            "name_en": "Cotton",
+            "name_kn": "ಹತ್ತಿ",
+            "confidence": 95,
+            "note_en": "Deep moisture-holding black cotton soil is ideal for cotton.",
+            "note_kn": "ತೇವಾಂಶ ಹಿಡಿದಿಡುವ ಕಪ್ಪು ಮಣ್ಣು ಹತ್ತಿಗೆ ಅತ್ಯುತ್ತಮ.",
+            "url": "https://www.bighaat.com/collections/buy-cotton-seeds-online",
+        },
+        {
+            "name_en": "Jowar (Sorghum)",
+            "name_kn": "ಜೋಳ",
+            "confidence": 90,
+            "note_en": "Thrives on stored soil moisture in rainfed black soil.",
+            "note_kn": "ಮಳೆಯಾಶ್ರಿತ ಕಪ್ಪು ಮಣ್ಣಿನ ತೇವಾಂಶದಲ್ಲಿ ಜೋಳ ಚೆನ್ನಾಗಿ ಬೆಳೆಯುತ್ತದೆ.",
+            "url": "https://www.bighaat.com/products/mahyco-softee-jowarsorghum-forage-seeds",
+        },
+        {
+            "name_en": "Wheat",
+            "name_kn": "ಗೋಧಿ",
+            "confidence": 84,
+            "note_en": "Performs well in Rabi when soil retains post-monsoon moisture.",
+            "note_kn": "ಮಳೆಗಾಲದ ನಂತರದ ತೇವಾಂಶವಿರುವ ಕಪ್ಪು ಮಣ್ಣಿನಲ್ಲಿ ಗೋಧಿ ಉತ್ತಮ.",
+            "url": "https://www.bighaat.com/products/shriram-super-111-40-kg-wheat-seeds",
+        },
+        {
+            "name_en": "Maize (Corn)",
+            "name_kn": "ಮೆಕ್ಕೆಜೋಳ",
+            "confidence": 81,
+            "note_en": "Responds well with proper drainage to prevent waterlogging.",
+            "note_kn": "ನೀರು ನಿಲ್ಲದಂತೆ ನೋಡಿಕೊಂಡರೆ ಮೆಕ್ಕೆಜೋಳ ಒಳ್ಳೆಯ ಇಳುವರಿ ನೀಡುತ್ತದೆ.",
+            "url": "https://www.bighaat.com/products/corn-seed-maize-seed-zea-mays",
+        },
+    ],
+    "Red": [
+        {
+            "name_en": "Redgram (Tur / Pigeon Pea)",
+            "name_kn": "ತೊಗರಿ",
+            "confidence": 92,
+            "note_en": "Porous, well-drained red soil matches pulse root systems.",
+            "note_kn": "ನೀರು ಚೆನ್ನಾಗಿ ಬಸಿಯುವ ಕೆಂಪು ಮಣ್ಣು ತೊಗರಿಗೆ ಸೂಕ್ತ.",
+            "url": "https://www.bighaat.com/products/jakson-1008-malamal-research-pigeon-pea-tur-redgram-seeds",
+        },
+        {
+            "name_en": "Maize (Corn)",
+            "name_kn": "ಮೆಕ್ಕೆಜೋಳ",
+            "confidence": 88,
+            "note_en": "Gives strong yields in red loam with organic manure and NPK.",
+            "note_kn": "ಸಾವಯವ ಗೊಬ್ಬರ ಮತ್ತು NPK ಇದ್ದರೆ ಕೆಂಪು ಮಣ್ಣಿನಲ್ಲಿ ಮೆಕ್ಕೆಜೋಳ ಉತ್ತಮ.",
+            "url": "https://www.bighaat.com/products/corn-seed-maize-seed-zea-mays",
+        },
+        {
+            "name_en": "Tomato",
+            "name_kn": "ಟೊಮೆಟೊ",
+            "confidence": 85,
+            "note_en": "Aerated red loamy soil supports healthy tomato fruiting.",
+            "note_kn": "ಗಾಳಿಯಾಡುವ ಕೆಂಪು ಮಣ್ಣು ಟೊಮೆಟೊ ಬೆಳೆಗೆ ಅನುಕೂಲಕರ.",
+            "url": "https://www.bighaat.com/products/saaho-tomato-to-3251",
+        },
+        {
+            "name_en": "Mustard",
+            "name_kn": "ಸಾಸಿವೆ",
+            "confidence": 79,
+            "note_en": "Suitable for light red soils with moderate irrigation.",
+            "note_kn": "ಮಧ್ಯಮ ನೀರಾವರಿಯೊಂದಿಗೆ ಹಗುರ ಕೆಂಪು ಮಣ್ಣಿಗೆ ಸಾಸಿವೆ ಸೂಕ್ತ.",
+            "url": "https://www.bighaat.com/products/mustard-pioneer",
+        },
+    ],
+    "Laterite": [
+        {
+            "name_en": "Coffee",
+            "name_kn": "ಕಾಫಿ",
+            "confidence": 93,
+            "note_en": "Slightly acidic, well-drained laterite slopes suit coffee best.",
+            "note_kn": "ಸ್ವಲ್ಪ ಆಮ್ಲೀಯ ಮತ್ತು ನೀರು ಬಸಿಯುವ ಜಂಬಿಟ್ಟಿಗೆ ಮಣ್ಣು ಕಾಫಿಗೆ ಉತ್ತಮ.",
+            "url": "https://www.bighaat.com/products/coffee-grow",
+        },
+        {
+            "name_en": "Tea",
+            "name_kn": "ಚಹಾ",
+            "confidence": 89,
+            "note_en": "Thrives in acidic, high-rainfall lateritic soils.",
+            "note_kn": "ಹೆಚ್ಚು ಮಳೆ ಬೀಳುವ ಆಮ್ಲೀಯ ಜಂಬಿಟ್ಟಿಗೆ ಮಣ್ಣಿಗೆ ಚಹಾ ಸೂಕ್ತ.",
+            "url": "https://www.bighaat.com/products/multiplex-manganese-micronutrient-fertilizer?pf=multiplexBrandRepublicDaySale",
+        },
+        {
+            "name_en": "Redgram (Tur / Pigeon Pea)",
+            "name_kn": "ತೊಗರಿ",
+            "confidence": 82,
+            "note_en": "Tolerates gravelly, low-fertility laterite with compost.",
+            "note_kn": "ಗೊಬ್ಬರದೊಂದಿಗೆ ಕಲ್ಲುಮಿಶ್ರಿತ ಜಂಬಿಟ್ಟಿಗೆ ಮಣ್ಣಿನಲ್ಲಿ ತೊಗರಿ ಬೆಳೆಯುತ್ತದೆ.",
+            "url": "https://www.bighaat.com/products/jakson-1008-malamal-research-pigeon-pea-tur-redgram-seeds",
+        },
+        {
+            "name_en": "Tomato",
+            "name_kn": "ಟೊಮೆಟೊ",
+            "confidence": 78,
+            "note_en": "Performs well when organic matter and moisture are supplemented.",
+            "note_kn": "ಸಾವಯವ ಗೊಬ್ಬರ ಮತ್ತು ತೇವಾಂಶ ಸೇರಿಸಿದರೆ ಟೊಮೆಟೊ ಚೆನ್ನಾಗಿ ಬೆಳೆಯುತ್ತದೆ.",
+            "url": "https://www.bighaat.com/products/saaho-tomato-to-3251",
+        },
+    ],
+    "Clay": [
+        {
+            "name_en": "Paddy (Rice)",
+            "name_kn": "ಭತ್ತ (ಅಕ್ಕಿ)",
+            "confidence": 95,
+            "note_en": "High water-holding capacity makes clay soil ideal for paddy.",
+            "note_kn": "ಹೆಚ್ಚು ನೀರು ಹಿಡಿದಿಡುವ ಜೇಡಿಮಣ್ಣು ಭತ್ತಕ್ಕೆ ಅತ್ಯುತ್ತಮ.",
+            "url": "https://www.bighaat.com/collections/paddy-seeds",
+        },
+        {
+            "name_en": "Wheat",
+            "name_kn": "ಗೋಧಿ",
+            "confidence": 86,
+            "note_en": "Grows well in clay loam with good tillage before sowing.",
+            "note_kn": "ಬಿತ್ತನೆಗೆ ಮುನ್ನ ಚೆನ್ನಾಗಿ ಉಳುಮೆ ಮಾಡಿದ ಜೇಡಿಮಣ್ಣಿನಲ್ಲಿ ಗೋಧಿ ಉತ್ತಮ.",
+            "url": "https://www.bighaat.com/products/shriram-super-111-40-kg-wheat-seeds",
+        },
+        {
+            "name_en": "Cucumber",
+            "name_kn": "ಸೌತೆಕಾಯಿ",
+            "confidence": 80,
+            "note_en": "Works on raised beds amended with vermicompost.",
+            "note_kn": "ಎರೆಹುಳು ಗೊಬ್ಬರ ಸೇರಿಸಿದ ಎತ್ತರದ ಮಡಿಗಳಲ್ಲಿ ಸೌತೆಕಾಯಿ ಚೆನ್ನಾಗಿ ಬೆಳೆಯುತ್ತದೆ.",
+            "url": "https://www.bighaat.com/products/cucumber",
+        },
+        {
+            "name_en": "Cotton",
+            "name_kn": "ಹತ್ತಿ",
+            "confidence": 77,
+            "note_en": "Heavy clay holds moisture well if field drainage is managed.",
+            "note_kn": "ನೀರು ಬಸಿಯುವ ವ್ಯವಸ್ಥೆ ಇದ್ದರೆ ಜೇಡಿಮಣ್ಣಿನಲ್ಲಿ ಹತ್ತಿ ಬೆಳೆಯಬಹುದು.",
+            "url": "https://www.bighaat.com/collections/buy-cotton-seeds-online",
+        },
+    ],
+    "Sandy": [
+        {
+            "name_en": "Watermelon",
+            "name_kn": "ಕಲ್ಲಂಗಡಿ",
+            "confidence": 94,
+            "note_en": "Loose, warm, fast-draining sandy soil is ideal for melons.",
+            "note_kn": "ಸಡಿಲ ಮತ್ತು ಬೇಗ ನೀರು ಬಸಿಯುವ ಮರಳು ಮಣ್ಣು ಕಲ್ಲಂಗಡಿಗೆ ಅತ್ಯುತ್ತಮ.",
+            "url": "https://www.bighaat.com/products/ns-295-watermelon-seeds?variant=41660268609559",
+        },
+        {
+            "name_en": "Bajra (Pearl Millet)",
+            "name_kn": "ಸಜ್ಜೆ",
+            "confidence": 91,
+            "note_en": "Drought-tolerant millet well suited to dry sandy fields.",
+            "note_kn": "ಬರ ನಿರೋಧಕ ಸಜ್ಜೆ ಒಣ ಮರಳು ಮಣ್ಣಿಗೆ ಬಹಳ ಸೂಕ್ತ.",
+            "url": "https://www.bighaat.com/products/indo-us-99-m-99-bajra-seed",
+        },
+        {
+            "name_en": "Cucumber",
+            "name_kn": "ಸೌತೆಕಾಯಿ",
+            "confidence": 85,
+            "note_en": "Quick warming sandy soil supports early vine establishment.",
+            "note_kn": "ಮರಳು ಮಣ್ಣಿನಲ್ಲಿ ಸೌತೆಕಾಯಿ ಬಳ್ಳಿಗಳು ಬೇಗನೆ ಬೆಳೆಯುತ್ತವೆ.",
+            "url": "https://www.bighaat.com/products/cucumber",
+        },
+        {
+            "name_en": "Mustard",
+            "name_kn": "ಸಾಸಿವೆ",
+            "confidence": 80,
+            "note_en": "Performs reliably in sandy loam with organic moisture support.",
+            "note_kn": "ಸಾವಯವ ಗೊಬ್ಬರದೊಂದಿಗೆ ಮರಳು ಮಿಶ್ರಿತ ಮಣ್ಣಿನಲ್ಲಿ ಸಾಸಿವೆ ಉತ್ತಮ.",
+            "url": "https://www.bighaat.com/products/mustard-pioneer",
+        },
+    ],
+}
+
+FERTILIZER_PRODUCTS = {
+    "npk_bhumi": {
+        "name": "Bhumi Fertimix 19:19:19",
+        "tag_en": "Water-Soluble Fertilizer · Balanced NPK",
+        "tag_kn": "ನೀರಿನಲ್ಲಿ ಕರಗುವ ಗೊಬ್ಬರ · ಸಮತೋಲಿತ NPK",
+        "url": "https://www.bighaat.com/products/bhumi-fertimix-19-19-19",
     },
-    "wheat": {
-        "name": "Shriram Super 111 Wheat",
-        "tag_en": "Seeds · Wheat (Rabi)",
-        "tag_kn": "ಬೀಜಗಳು · ಗೋಧಿ (ರಬಿ)",
-        "url": "https://www.bighaat.com/products/shriram-super-111-40-kg-wheat-seeds",
+    "npk_pramukh": {
+        "name": "Multiplex Pramukh 19:19:19",
+        "tag_en": "Complex NPK Fertilizer · Vegetative Growth",
+        "tag_kn": "ಸಂಕೀರ್ಣ NPK ಗೊಬ್ಬರ · ಬೆಳೆ ಬೆಳವಣಿಗೆಗೆ",
+        "url": "https://www.bighaat.com/products/multiplex-pramukh-19-19-19-fertilizer",
     },
-    "maize": {
-        "name": "Pioneer Agro Maize (Corn)",
-        "tag_en": "Seeds · Maize",
-        "tag_kn": "ಬೀಜಗಳು · ಮೆಕ್ಕೆಜೋಳ",
-        "url": "https://www.bighaat.com/products/corn-seed-maize-seed-zea-mays",
+    "npk_pk": {
+        "name": "Multiplex Multi PK 0:52:34",
+        "tag_en": "Fertilizer · Flowering & Root Strength",
+        "tag_kn": "ರಸಗೊಬ್ಬರ · ಹೂಬಿಡುವಿಕೆ ಮತ್ತು ಬೇರು ಬಲಕ್ಕೆ",
+        "url": "https://www.bighaat.com/products/multiplex-multi-pk-0-52-34-fertilizer?pf=pushRedChilliCropKarnataka",
     },
-    "mustard": {
-        "name": "Pioneer Mustard 45S42",
-        "tag_en": "Seeds · Mustard",
-        "tag_kn": "ಬೀಜಗಳು · ಸಾಸಿವೆ",
-        "url": "https://www.bighaat.com/products/mustard-pioneer",
+    "zinc_talwar": {
+        "name": "Crystal Talwar Zinc EDTA 12%",
+        "tag_en": "Micronutrient · Chelated Zinc",
+        "tag_kn": "ಸೂಕ್ಷ್ಮ ಪೋಷಕಾಂಶ · ಜಿಂಕ್ EDTA 12%",
+        "url": "https://www.bighaat.com/collections/agricultural-products-ab/products/talwar-zinc-super-14",
     },
-    "cucumber": {
-        "name": "Seminis Padmini Cucumber",
-        "tag_en": "Seeds · Cucumber",
-        "tag_kn": "ಬೀಜಗಳು · ಸೌತೆಕಾಯಿ",
-        "url": "https://www.bighaat.com/products/cucumber",
+    "rhizobium": {
+        "name": "Vijaya N Freelancer Rhizobium",
+        "tag_en": "Bio-Fertilizer · Nitrogen Fixation",
+        "tag_kn": "ಜೈವಿಕ ಗೊಬ್ಬರ · ಸಾರಜನಕ ಸ್ಥಿರೀಕರಣ",
+        "url": "https://www.bighaat.com/products/vijaya-n-freelancer-rhizobium-bio-fertilizers?pf=vijayaAgroCropNutritionProducts",
     },
-    "cotton": {
-        "name": "Bioseed Pulli Cotton BG II",
-        "tag_en": "Seeds · Cotton",
-        "tag_kn": "ಬೀಜಗಳು · ಹತ್ತಿ",
-        "url": "https://www.bighaat.com/products/pulli-cotton-seeds",
-    },
-    "jowar": {
-        "name": "Mahyco Softee Jowar",
-        "tag_en": "Seeds · Sorghum",
-        "tag_kn": "ಬೀಜಗಳು · ಜೋಳ",
-        "url": "https://www.bighaat.com/products/mahyco-softee-jowarsorghum-forage-seeds",
-    },
-    "watermelon": {
-        "name": "Namdhari NS 295 Watermelon",
-        "tag_en": "Seeds · Watermelon",
-        "tag_kn": "ಬೀಜಗಳು · ಕಲ್ಲಂಗಡಿ",
-        "url": "https://www.bighaat.com/products/ns-295-watermelon-seeds?variant=41660268609559",
-    },
-    "bajra": {
-        "name": "Indo US 99 M 99 Bajra",
-        "tag_en": "Seeds · Pearl Millet",
-        "tag_kn": "ಬೀಜಗಳು · ಸಜ್ಜೆ",
-        "url": "https://www.bighaat.com/products/indo-us-99-m-99-bajra-seed",
-    },
-    "tomato": {
-        "name": "Syngenta Saaho TO-3251",
-        "tag_en": "Seeds · Tomato",
-        "tag_kn": "ಬೀಜಗಳು · ಟೊಮೆಟೊ",
-        "url": "https://www.bighaat.com/products/saaho-tomato-to-3251",
-    },
-    "redgram": {
-        "name": "Jakson 1008 Redgram (Tur)",
-        "tag_en": "Seeds · Pigeon Pea",
-        "tag_kn": "ಬೀಜಗಳು · ತೊಗರಿ",
-        "url": "https://www.bighaat.com/products/jakson-1008-malamal-research-pigeon-pea-tur-redgram-seeds",
+    "humic": {
+        "name": "Katyayani Humic & Fulvic Acid 98%",
+        "tag_en": "Soil Conditioner · Root & Soil Health",
+        "tag_kn": "ಮಣ್ಣು ಸುಧಾರಕ · ಬೇರು ಮತ್ತು ಮಣ್ಣಿನ ಆರೋಗ್ಯ",
+        "url": "https://www.bighaat.com/products/katyayani-activated-humic-fulvic-acid-fertilizer",
     },
     "vermicompost_amruth": {
         "name": "Amruth Vermicompost",
-        "tag_en": "Soil Care · Organic Manure",
-        "tag_kn": "ಮಣ್ಣಿನ ಆರೈಕೆ · ಸಾವಯವ ಗೊಬ್ಬರ",
+        "tag_en": "Organic Manure · Soil Fertility",
+        "tag_kn": "ಸಾವಯವ ಗೊಬ್ಬರ · ಮಣ್ಣಿನ ಫಲವತ್ತತೆ",
         "url": "https://www.bighaat.com/products/amruth-vermicompost",
     },
     "vermicompost_samarth": {
-        "name": "Samarth Soil2Plant Compost",
-        "tag_en": "Soil Care · Vermicompost",
-        "tag_kn": "ಮಣ್ಣಿನ ಆರೈಕೆ · ಎರೆಹುಳು ಗೊಬ್ಬರ",
+        "name": "Samarth Soil2Plant Vermicompost",
+        "tag_en": "Organic Manure · Soil Aeration",
+        "tag_kn": "ಎರೆಹುಳು ಗೊಬ್ಬರ · ಮಣ್ಣು ಸಡಿಲಗೊಳಿಸಲು",
         "url": "https://www.bighaat.com/products/samarth-soil2plant-vermi-compost-compost",
     },
     "vermicompost_katyayani": {
-        "name": "Katyayani Vermicompost",
-        "tag_en": "Soil Care · Organic Manure",
-        "tag_kn": "ಮಣ್ಣಿನ ಆರೈಕೆ · ಸಾವಯವ ಗೊಬ್ಬರ",
+        "name": "Katyayani Enriched Vermicompost",
+        "tag_en": "Organic Manure · Nutrient Boost",
+        "tag_kn": "ಸಾವಯವ ಗೊಬ್ಬರ · ಪೋಷಕಾಂಶ ವೃದ್ಧಿ",
         "url": "https://www.bighaat.com/products/katyayani-enriched-vermicompost-fertilizer",
     },
     "cocopeat": {
         "name": "Coir Seedling Cocopeat Disc",
-        "tag_en": "Soil Care · Moisture",
-        "tag_kn": "ಮಣ್ಣಿನ ಆರೈಕೆ · ತೇವಾಂಶ",
+        "tag_en": "Soil Care · Moisture Retention",
+        "tag_kn": "ಮಣ್ಣಿನ ಆರೈಕೆ · ತೇವಾಂಶ ಹಿಡಿದಿಡಲು",
         "url": "https://www.bighaat.com/products/coir-seedling-coins-cocopeat-disc-50mm-jiffy-plugs",
-    },
-    "trichoderma": {
-        "name": "Multiplex Nisarga (Trichoderma)",
-        "tag_en": "Soil Health · Bio Fungicide",
-        "tag_kn": "ಮಣ್ಣಿನ ಆರೋಗ್ಯ · ಜೈವಿಕ ಶಿಲೀಂಧ್ರನಾಶಕ",
-        "url": "https://www.bighaat.com/products/multiplex-nisarga",
-    },
-    "coffee_grow": {
-        "name": "Amruth Coffee Grow",
-        "tag_en": "Nutrition · Coffee",
-        "tag_kn": "ಪೋಷಣೆ · ಕಾಫಿ",
-        "url": "https://www.bighaat.com/products/coffee-grow",
-    },
-    "manganese": {
-        "name": "Multiplex Manganese",
-        "tag_en": "Nutrition · Tea & Cereals",
-        "tag_kn": "ಪೋಷಣೆ · ಚಹಾ ಮತ್ತು ಧಾನ್ಯಗಳು",
-        "url": "https://www.bighaat.com/products/multiplex-manganese-micronutrient-fertilizer?pf=multiplexBrandRepublicDaySale",
-    },
-    "rhizobium": {
-        "name": "Vijaya N Freelancer Rhizobium",
-        "tag_en": "Bio Fertilizer · Groundnut & Pulses",
-        "tag_kn": "ಜೈವಿಕ ಗೊಬ್ಬರ · ಶೇಂಗಾ ಮತ್ತು ದ್ವಿದಳ ಧಾನ್ಯ",
-        "url": "https://www.bighaat.com/products/vijaya-n-freelancer-rhizobium-bio-fertilizers?pf=vijayaAgroCropNutritionProducts",
-    },
-    "humic": {
-        "name": "Katyayani Humic & Fulvic Acid",
-        "tag_en": "Soil Conditioner · 98%",
-        "tag_kn": "ಮಣ್ಣು ಸುಧಾರಕ · 98%",
-        "url": "https://www.bighaat.com/products/katyayani-activated-humic-fulvic-acid-fertilizer",
-    },
-    "npk": {
-        "name": "Bhumi Fertimix 19:19:19",
-        "tag_en": "Fertilizer · Balanced NPK",
-        "tag_kn": "ರಸಗೊಬ್ಬರ · ಸಮತೋಲಿತ NPK",
-        "url": "https://www.bighaat.com/products/bhumi-fertimix-19-19-19",
     },
 }
 
-SOIL_PRODUCTS = {
-    "Alluvial": ["paddy", "wheat", "maize", "mustard", "cucumber", "npk"],
-    "Black": ["cotton", "jowar", "wheat", "maize", "rhizobium", "humic"],
-    "Red": ["maize", "redgram", "tomato", "rhizobium", "vermicompost_amruth", "mustard"],
-    "Laterite": ["coffee_grow", "manganese", "trichoderma", "vermicompost_katyayani", "humic", "cocopeat"],
-    "Clay": ["paddy", "wheat", "cucumber", "trichoderma", "vermicompost_samarth", "humic"],
-    "Sandy": ["watermelon", "bajra", "cucumber", "mustard", "cocopeat", "vermicompost_amruth"],
+PESTICIDE_PRODUCTS = {
+    "saaf": {
+        "name": "UPL Saaf Fungicide",
+        "tag_en": "Fungicide · Leaf Spot, Blast & Blight",
+        "tag_kn": "ಶಿಲೀಂಧ್ರನಾಶಕ · ಎಲೆ ಚುಕ್ಕೆ ಮತ್ತು ಬ್ಲೈಟ್ ನಿಯಂತ್ರಣ",
+        "url": "https://www.bighaat.com/products/upl-saaf-fungicide",
+    },
+    "bavistin": {
+        "name": "Crystal Bavistin Fungicide",
+        "tag_en": "Systemic Fungicide · Broad Disease Control",
+        "tag_kn": "ಶಿಲೀಂಧ್ರನಾಶಕ · ಶಿಲೀಂಧ್ರ ರೋಗ ನಿಯಂತ್ರಣ",
+        "url": "https://www.bighaat.com/products/biostadt-bavistin-fungicide",
+    },
+    "amistar_top": {
+        "name": "Syngenta Amistar Top Fungicide",
+        "tag_en": "Fungicide · Powdery Mildew & Blight",
+        "tag_kn": "ಶಿಲೀಂಧ್ರನಾಶಕ · ಬೂದು ರೋಗ ಮತ್ತು ಬ್ಲೈಟ್",
+        "url": "https://www.bighaat.com/products/amistar-top-fungicide",
+    },
+    "trichoderma": {
+        "name": "Multiplex Nisarga (Trichoderma)",
+        "tag_en": "Bio-Fungicide · Soil-Borne Root Rot",
+        "tag_kn": "ಜೈವಿಕ ಶಿಲೀಂಧ್ರನಾಶಕ · ಬೇರು ಕೊಳೆ ರೋಗ ನಿಯಂತ್ರಣ",
+        "url": "https://www.bighaat.com/products/multiplex-nisarga",
+    },
+    "neem_oil": {
+        "name": "Katyayani Activated Neem Oil",
+        "tag_en": "Bio-Pesticide · Sucking Pests & Larvae",
+        "tag_kn": "ಜೈವಿಕ ಕೀಟನಾಶಕ · ರಸ ಹೀರುವ ಕೀಟಗಳ ನಿಯಂತ್ರಣ",
+        "url": "https://www.bighaat.com/products/katyayani-activated-neem-oil-bio-pesticide",
+    },
+    "coragen": {
+        "name": "FMC Coragen Insecticide",
+        "tag_en": "Insecticide · Stem Borer & Caterpillars",
+        "tag_kn": "ಕೀಟನಾಶಕ · ಕಾಂಡ ಕೊರಕ ಮತ್ತು ಹುಳು ನಿಯಂತ್ರಣ",
+        "url": "https://www.bighaat.com/products/coragen-dupont",
+    },
+    "confidor": {
+        "name": "Bayer Confidor Insecticide",
+        "tag_en": "Systemic Insecticide · Aphids, Jassids & Thrips",
+        "tag_kn": "ಕೀಟನಾಶಕ · ಹೇನು, ಜಿಗಿಹುಳು ಮತ್ತು ಥ್ರಿಪ್ಸ್ ನಿಯಂತ್ರಣ",
+        "url": "https://www.bighaat.com/products/confidor",
+    },
+}
+
+SOIL_FERTILIZERS = {
+    "Alluvial": ["npk_bhumi", "npk_pramukh", "zinc_talwar"],
+    "Black": ["humic", "rhizobium", "npk_pk"],
+    "Red": ["vermicompost_amruth", "rhizobium", "npk_pramukh"],
+    "Laterite": ["vermicompost_katyayani", "humic", "cocopeat"],
+    "Clay": ["vermicompost_samarth", "humic", "zinc_talwar"],
+    "Sandy": ["cocopeat", "vermicompost_amruth", "npk_bhumi"],
+}
+
+SOIL_PESTICIDES = {
+    "Alluvial": ["saaf", "coragen", "neem_oil"],
+    "Black": ["confidor", "coragen", "bavistin"],
+    "Red": ["neem_oil", "saaf", "amistar_top"],
+    "Laterite": ["trichoderma", "bavistin", "neem_oil"],
+    "Clay": ["trichoderma", "saaf", "coragen"],
+    "Sandy": ["neem_oil", "amistar_top", "confidor"],
 }
 
 RESPONSE_SCHEMA = {
@@ -218,9 +447,11 @@ RESPONSE_SCHEMA = {
         "visible_features": {"type": "STRING"},
         "soil_type": {"type": "STRING"},
         "confidence": {"type": "STRING"},
+        "confidence_percent": {"type": "INTEGER"},
     },
-    "required": ["is_soil", "visible_features", "soil_type", "confidence"],
+    "required": ["is_soil", "visible_features", "soil_type", "confidence", "confidence_percent"],
 }
+
 
 def shrink_image_for_api(image_bytes):
     img = Image.open(io.BytesIO(image_bytes))
@@ -229,6 +460,7 @@ def shrink_image_for_api(image_bytes):
     buffer = io.BytesIO()
     img.save(buffer, format="JPEG", quality=85)
     return buffer.getvalue()
+
 
 def fetch_bighaat_image_raw(product_url):
     base_url = product_url.split("?")[0].rstrip("/")
@@ -267,11 +499,13 @@ def fetch_bighaat_image_raw(product_url):
         pass
     return None
 
+
 @st.cache_data(ttl=3600, show_spinner=False)
 def get_bighaat_images(urls):
     with ThreadPoolExecutor(max_workers=6) as executor:
         results = list(executor.map(fetch_bighaat_image_raw, urls))
     return dict(zip(urls, results))
+
 
 def analyze_soil_image(image_bytes):
     compact_bytes = shrink_image_for_api(image_bytes)
@@ -286,7 +520,8 @@ def analyze_soil_image(image_bytes):
         "Laterite=rusty orange-red coarse with gravel/iron nodules; "
         "Clay=smooth dense sticky mud-like clods, no visible grains; "
         "Sandy=loose gritty pale tan/beige visible coarse grains. "
-        "confidence: Low, Medium, or High."
+        "confidence: Low, Medium, or High. "
+        "confidence_percent: integer between 0 and 100 reflecting visual certainty."
     )
     image_part = types.Part.from_bytes(data=compact_bytes, mime_type="image/jpeg")
     start_time = time.perf_counter()
@@ -312,6 +547,11 @@ def analyze_soil_image(image_bytes):
                 data["soil_type"] = matched
                 raw_conf = str(data.get("confidence", "Low")).strip().title()
                 data["confidence"] = raw_conf if raw_conf in ("Low", "Medium", "High") else "Low"
+                try:
+                    pct = int(data.get("confidence_percent", 0))
+                    data["confidence_percent"] = max(0, min(100, pct))
+                except Exception:
+                    data["confidence_percent"] = 0
                 data["model_used"] = model_name
                 data["elapsed_s"] = round(time.perf_counter() - start_time, 1)
                 return data
@@ -323,19 +563,46 @@ def analyze_soil_image(image_bytes):
             continue
     return None
 
-def render_product_grid(soil_type):
-    product_keys = SOIL_PRODUCTS.get(soil_type, [])
-    soil_display = tr_soil(soil_type)
-    st.subheader(t(
-        f"Recommended Products on BigHaat · {soil_display} Soil",
-        f"BigHaat ನಲ್ಲಿ ಶಿಫಾರಸು ಮಾಡಿದ ಉತ್ಪನ್ನಗಳು · {soil_display}"
+
+def render_crop_recommendations(soil_type):
+    crops = SOIL_CROPS.get(soil_type, [])
+    st.caption(t(
+        "Click any crop name tab below to open matching seeds and crop products directly on BigHaat.",
+        "BigHaat ನಲ್ಲಿ ಸಂಬಂಧಿತ ಬೀಜಗಳು ಮತ್ತು ಉತ್ಪನ್ನಗಳನ್ನು ತೆರೆಯಲು ಕೆಳಗಿನ ಯಾವುದೇ ಬೆಳೆ ಹೆಸರಿನ ಮೇಲೆ ಕ್ಲಿಕ್ ಮಾಡಿ."
     ))
+    cols = st.columns(2)
+    for idx, crop in enumerate(crops):
+        crop_name = t(crop["name_en"], crop["name_kn"])
+        crop_note = t(crop["note_en"], crop["note_kn"])
+        score = crop["confidence"]
+        safe_url = html.escape(crop["url"], quote=True)
+        safe_name = html.escape(crop_name)
+        badge_label = t(f"{score}% Match", f"{score}% ಹೊಂದಾಣಿಕೆ")
+        with cols[idx % 2]:
+            with st.container(border=True):
+                st.markdown(
+                    f'<div class="crop-header">'
+                    f'<a class="crop-name-link" href="{safe_url}" target="_blank" rel="noopener noreferrer">{safe_name} ↗</a>'
+                    f'<span class="crop-score-badge">{badge_label}</span>'
+                    f'</div>',
+                    unsafe_allow_html=True
+                )
+                st.progress(score / 100)
+                st.caption(crop_note)
+
+    st.link_button(
+        t("Browse All Crop Seeds on BigHaat ↗", "BigHaat ನಲ್ಲಿ ಎಲ್ಲಾ ಬೀಜಗಳನ್ನು ನೋಡಿ ↗"),
+        BIGHAAT_SEEDS_URL
+    )
+
+
+def render_product_cards(product_keys, catalog, button_label):
     placeholder_text = t("🌱 View on BigHaat", "🌱 BigHaat ನಲ್ಲಿ ನೋಡಿ")
-    urls = tuple(PRODUCTS[key]["url"] for key in product_keys)
+    urls = tuple(catalog[key]["url"] for key in product_keys)
     image_map = get_bighaat_images(urls)
     cols = st.columns(3)
     for idx, key in enumerate(product_keys):
-        item = PRODUCTS[key]
+        item = catalog[key]
         img_url = image_map.get(item["url"])
         safe_url = html.escape(item["url"], quote=True)
         safe_name = html.escape(item["name"], quote=True)
@@ -358,16 +625,64 @@ def render_product_grid(soil_type):
                     )
                 st.markdown(f"**{item['name']}**")
                 st.caption(t(item["tag_en"], item["tag_kn"]))
-                st.link_button(
-                    t("Buy on BigHaat ↗", "BigHaat ನಲ್ಲಿ ಖರೀದಿಸಿ ↗"),
-                    item["url"],
-                    width="stretch"
-                )
+                st.link_button(button_label, item["url"], width="stretch")
 
-    st.link_button(
-        t("Browse All Seeds on BigHaat ↗", "BigHaat ನಲ್ಲಿ ಎಲ್ಲಾ ಬೀಜಗಳನ್ನು ನೋಡಿ ↗"),
-        BIGHAAT_SEEDS_HOME
-    )
+
+def render_recommendations_section(soil_type):
+    soil_display = tr_soil(soil_type)
+    st.subheader(t(
+        f"Recommendations for {soil_display} Soil",
+        f"{soil_display} ಮಣ್ಣಿಗೆ ಶಿಫಾರಸುಗಳು"
+    ))
+
+    crop_tab, fert_tab, pest_tab = st.tabs([
+        t("🌾 Recommended Crops (BigHaat Links)", "🌾 ಶಿಫಾರಸು ಮಾಡಿದ ಬೆಳೆಗಳು (BigHaat ಲಿಂಕ್)"),
+        t("🧪 Fertilizers & Soil Care", "🧪 ರಸಗೊಬ್ಬರಗಳು ಮತ್ತು ಮಣ್ಣಿನ ಆರೈಕೆ"),
+        t("🛡️ Pesticides & Crop Protection", "🛡️ ಕೀಟನಾಶಕಗಳು ಮತ್ತು ಬೆಳೆ ರಕ್ಷಣೆ"),
+    ])
+
+    with crop_tab:
+        render_crop_recommendations(soil_type)
+
+    with fert_tab:
+        st.caption(t(
+            "Recommended fertilizers and soil conditioners suited for this soil type.",
+            "ಈ ಮಣ್ಣಿನ ಪ್ರಕಾರಕ್ಕೆ ಸೂಕ್ತವಾದ ರಸಗೊಬ್ಬರಗಳು ಮತ್ತು ಮಣ್ಣು ಸುಧಾರಕಗಳು."
+        ))
+        render_product_cards(
+            SOIL_FERTILIZERS.get(soil_type, []),
+            FERTILIZER_PRODUCTS,
+            t("Buy Fertilizer on BigHaat ↗", "BigHaat ನಲ್ಲಿ ಗೊಬ್ಬರ ಖರೀದಿಸಿ ↗")
+        )
+        st.link_button(
+            t("Browse All Fertilizers on BigHaat ↗", "BigHaat ನಲ್ಲಿ ಎಲ್ಲಾ ರಸಗೊಬ್ಬರಗಳನ್ನು ನೋಡಿ ↗"),
+            BIGHAAT_FERTILIZERS_URL
+        )
+
+    with pest_tab:
+        st.caption(t(
+            "Recommended pesticides, bio-insecticides, and fungicides for crops commonly grown in this soil.",
+            "ಈ ಮಣ್ಣಿನಲ್ಲಿ ಬೆಳೆಯುವ ಬೆಳೆಗಳಿಗೆ ಶಿಫಾರಸು ಮಾಡಿದ ಕೀಟನಾಶಕಗಳು ಮತ್ತು ಶಿಲೀಂಧ್ರನಾಶಕಗಳು."
+        ))
+        render_product_cards(
+            SOIL_PESTICIDES.get(soil_type, []),
+            PESTICIDE_PRODUCTS,
+            t("Buy Pesticide on BigHaat ↗", "BigHaat ನಲ್ಲಿ ಕೀಟನಾಶಕ ಖರೀದಿಸಿ ↗")
+        )
+        link_col1, link_col2 = st.columns(2)
+        with link_col1:
+            st.link_button(
+                t("Browse Fungicides on BigHaat ↗", "BigHaat ನಲ್ಲಿ ಶಿಲೀಂಧ್ರನಾಶಕಗಳನ್ನು ನೋಡಿ ↗"),
+                BIGHAAT_FUNGICIDES_URL,
+                width="stretch"
+            )
+        with link_col2:
+            st.link_button(
+                t("Browse Bio-Pesticides on BigHaat ↗", "BigHaat ನಲ್ಲಿ ಜೈವಿಕ ಕೀಟನಾಶಕಗಳನ್ನು ನೋಡಿ ↗"),
+                BIGHAAT_BIOPESTICIDES_URL,
+                width="stretch"
+            )
+
 
 if "soil_result" not in st.session_state:
     st.session_state.soil_result = None
@@ -454,9 +769,12 @@ else:
                     t("Detected Soil Type", "ಪತ್ತೆಯಾದ ಮಣ್ಣಿನ ಪ್ರಕಾರ"),
                     tr_soil(active_soil)
                 )
+                conf_label = tr_confidence(result.get("confidence", "Low"))
+                conf_pct = result.get("confidence_percent", 0)
+                conf_display = f"{conf_label} ({conf_pct}%)" if conf_pct else conf_label
                 m2.metric(
                     t("Visual Confidence", "ದೃಶ್ಯ ವಿಶ್ವಾಸಾರ್ಹತೆ"),
-                    tr_confidence(result.get("confidence", "Low"))
+                    conf_display
                 )
                 if result.get("visible_features"):
                     st.caption(result["visible_features"])
@@ -466,4 +784,4 @@ else:
 if active_soil:
     st.session_state["soil_type"] = active_soil
     st.divider()
-    render_product_grid(active_soil)
+    render_recommendations_section(active_soil)
